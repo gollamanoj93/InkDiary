@@ -1,0 +1,36 @@
+<div class="week">
+  @for (d of days(); track d.key) {
+    <section class="wcol" [class.today]="d.key === today">
+      <a class="whead" [routerLink]="['/day', d.key]">
+        <span class="label">{{ d.key | diaryDate: 'weekday' }}</span>
+        <span class="d">{{ d.day }} <small>{{ d.key | diaryDate: 'shortMonth' }}</small></span>
+      </a>
+      <div class="wbody">
+        @for (t of d.alerts; track t.id) {
+          <div class="witem alert">
+            <span class="mono">{{ t.alert?.time }}</span>
+            <span><app-icon name="calendarClock" /> {{ t.text }}</span>
+          </div>
+        }
+        @for (t of d.entry.todos; track t.id) {
+          <div class="witem" [class.done]="t.done">
+            <span class="mono">{{ t.reminder?.time ?? '·' }}</span>
+            <span>{{ t.text }}</span>
+          </div>
+        }
+        @for (a of d.entry.activities; track a.id) {
+          <div class="witem activity">
+            <span class="mono">{{ a.time }}</span>
+            <span>{{ a.text }}</span>
+          </div>
+        }
+        @if (!d.alerts.length && !d.entry.todos.length && !d.entry.activities.length) {
+          <span class="empty">Nothing planned</span>
+        }
+        @if (d.memory) {
+          <p class="quote">{{ d.memory.text }}</p>
+        }
+      </div>
+    </section>
+  }
+</div>

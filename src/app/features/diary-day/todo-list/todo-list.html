@@ -1,0 +1,29 @@
+<div class="sec-h">
+  <h2 class="panel-title">To-do list</h2>
+  <span class="count">{{ openCount() }} open · {{ todos().length - openCount() }} done</span>
+</div>
+
+@if (todos().length) {
+  <ul class="todos">
+    @for (t of todos(); track t.id) {
+      <li app-todo-item [todo]="t" [date]="date()"></li>
+    }
+  </ul>
+} @else {
+  <p class="empty">Nothing on the list yet.</p>
+}
+
+@if (incomingAlerts().length) {
+  <div class="incoming">
+    @for (t of incomingAlerts(); track t.id) {
+      <span class="pill rose">
+        <app-icon name="calendarClock" /> Alert {{ t.alert?.time }}: {{ t.text }} (from {{ t.entryDate | diaryDate }})
+      </span>
+    }
+  </div>
+}
+
+<form class="addrow" (submit)="add($event, newTodo)">
+  <input #newTodo type="text" id="new-todo" placeholder="Add a to-do and press Enter" aria-label="New to-do" />
+  <button class="btn primary" type="submit"><app-icon name="plus" /> Add</button>
+</form>

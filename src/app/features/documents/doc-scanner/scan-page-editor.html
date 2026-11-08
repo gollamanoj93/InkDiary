@@ -1,0 +1,60 @@
+<div class="tools">
+  <div class="filters" role="radiogroup" aria-label="Filter">
+    @for (f of filters; track f.value) {
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="page().filter === f.value"
+        (click)="filterChange.emit(f.value)"
+      >
+        {{ f.label }}
+      </button>
+    }
+  </div>
+  <div class="acts">
+    <button class="iconbtn" type="button" aria-label="Rotate left" title="Rotate left" (click)="rotate.emit(-1)">
+      <app-icon name="rotateLeft" />
+    </button>
+    <button class="iconbtn" type="button" aria-label="Rotate right" title="Rotate right" (click)="rotate.emit(1)">
+      <app-icon name="rotateRight" />
+    </button>
+    <button class="btn sm" type="button" (click)="resetCrop.emit()">Reset crop</button>
+  </div>
+</div>
+
+<div class="panes">
+  <figure class="pane">
+    <figcaption class="label">Drag the corners onto the page’s edges</figcaption>
+    <div class="stage">
+      <canvas #view aria-hidden="true"></canvas>
+      <svg
+        #svg
+        [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
+        preserveAspectRatio="none"
+        (pointermove)="drag($event, svg)"
+        (pointerup)="endDrag()"
+        (pointercancel)="endDrag()"
+      >
+        <polygon class="shade" [attr.points]="polygon()" />
+        @for (p of draft(); track $index) {
+          <circle
+            class="handle"
+            tabindex="0"
+            role="slider"
+            [attr.aria-label]="cornerNames[$index] + ' corner'"
+            [attr.aria-valuetext]="'x ' + (p.x | number: '1.0-0') + ', y ' + (p.y | number: '1.0-0')"
+            [attr.cx]="p.x"
+            [attr.cy]="p.y"
+            [attr.r]="handleRadius()"
+            (pointerdown)="startDrag($index, $event)"
+            (keydown)="nudge($index, $event)"
+          />
+        }
+      </svg>
+    </div>
+  </figure>
+  <figure class="pane">
+    <figcaption class="label">Result</figcaption>
+    <img class="result" [src]="page().view" alt="Processed page" />
+  </figure>
+</div>

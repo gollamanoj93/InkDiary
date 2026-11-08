@@ -1,0 +1,39 @@
+:host {
+  display: grid;
+  grid-template-columns: 292px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.main {
+  /* env(safe-area-inset-*) is 0 in browsers; in the phone apps it clears the status bar and gesture bar. */
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 32px calc(56px + env(safe-area-inset-bottom, 0px));
+  min-width: 0;
+}
+
+:host(.bare) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.scrim {
+  display: none;
+}
+
+@media (max-width: 880px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .main {
+    padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+      calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    border: 0;
+    background: var(--scrim);
+  }
+}

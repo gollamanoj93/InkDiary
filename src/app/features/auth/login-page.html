@@ -1,0 +1,75 @@
+<section class="card panel">
+  <div class="brand"><b>Inkfold</b><span>Diary</span></div>
+
+  @if (offerCopy()) {
+    <h1 class="period">Bring your entries along?</h1>
+    <p class="lede">
+      You made entries on this device before signing in. Copy them into your account to keep them backed up and
+      on all your devices. They’re removed from this device once they’re copied.
+    </p>
+    @if (error()) {
+      <p class="err" role="alert">{{ error() }}</p>
+    }
+    <button class="btn primary submit" type="button" (click)="copyDeviceData()" [disabled]="!!busy()">
+      {{ busy() || 'Copy to my account' }}
+    </button>
+    <button class="btn ghost submit" type="button" (click)="keepOnDevice()" [disabled]="!!busy()">
+      Not now, keep them on this device
+    </button>
+  } @else {
+    <h1 class="period">{{ mode() === 'signin' ? 'Welcome back' : 'Create your account' }}</h1>
+    <p class="lede">
+      @if (mode() === 'signin') {
+        Sign in to back up your diary and use it on all your devices.
+      } @else if (hasDeviceData()) {
+        Your account starts with the entries you’ve made on this device, so nothing is lost.
+      } @else {
+        Your account starts with a few example entries so you can try every screen. You can clear them any time.
+      }
+    </p>
+
+    <div class="seg" role="tablist" aria-label="Sign in or create an account">
+      <button type="button" role="tab" [attr.aria-selected]="mode() === 'signin'" (click)="setMode('signin')">Sign in</button>
+      <button type="button" role="tab" [attr.aria-selected]="mode() === 'register'" (click)="setMode('register')">Create account</button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (mode() === 'register') {
+        <label class="fld">
+          Your name
+          <input id="auth-name" type="text" formControlName="displayName" autocomplete="name" />
+        </label>
+      }
+      <label class="fld">
+        Email
+        <input id="auth-email" type="email" formControlName="email" autocomplete="email" />
+      </label>
+      <label class="fld">
+        Password
+        <input
+          id="auth-password"
+          type="password"
+          formControlName="password"
+          [attr.autocomplete]="mode() === 'signin' ? 'current-password' : 'new-password'"
+        />
+        @if (mode() === 'register') {
+          <span class="hint">At least 12 characters. A short phrase works well.</span>
+        }
+      </label>
+
+      @if (error()) {
+        <p class="err" role="alert">{{ error() }}</p>
+      }
+
+      <button class="btn primary submit" type="submit" [disabled]="!!busy()">
+        {{ busy() || (mode() === 'signin' ? 'Sign in' : 'Create account') }}
+      </button>
+    </form>
+
+    <div class="or" aria-hidden="true"><span>or</span></div>
+    <button class="btn submit" type="button" (click)="tryWithoutAccount()" [disabled]="!!busy()">
+      Try without an account
+    </button>
+    <p class="hint center">Your diary is saved in this browser. Create an account any time to back it up; your entries come with you.</p>
+  }
+</section>

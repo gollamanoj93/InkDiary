@@ -1,0 +1,149 @@
+/*
+ * Inkfold design tokens and shared building blocks.
+ * Layout: a contact ledger fixed as the spine on the left; calendar views and
+ * diary pages sit on the right like loose sheets on a desk.
+ */
+:root {
+  --paper: #f2f4f8;
+  --sheet: #ffffff;
+  --ink: #1b2232;
+  --muted: #5b6478;
+  --line: #dce1ea;
+  --rule: #e3e9f3;
+  --accent: #2d47a0;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6ebf9;
+  --mark: #8a5d00;
+  --mark-soft: #fbefd2;
+  --rose: #b0354f;
+  --rose-soft: #fbe5ea;
+  --on-rose: #ffffff;
+  --ok: #2b7a57;
+  --scrim: rgba(15, 20, 35, 0.4);
+  --shadow: 0 1px 2px rgba(20, 30, 60, 0.06), 0 8px 28px rgba(20, 30, 60, 0.07);
+
+  --f-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --f-ui: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #11141b;
+    --sheet: #191e28;
+    --ink: #e5e8f0;
+    --muted: #9aa3b6;
+    --line: #2b3241;
+    --rule: #262d3b;
+    --accent: #93a9f2;
+    --accent-ink: #0f1424;
+    --accent-soft: #222b46;
+    --mark: #f0c35a;
+    --mark-soft: #3a3020;
+    --rose: #f08498;
+    --rose-soft: #3d2129;
+    --on-rose: #2a0f16;
+    --ok: #62c495;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px rgba(0, 0, 0, 0.3);
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-ui);
+  font-size: 15px;
+  line-height: 1.5;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.label { font-size: 11.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.empty { color: var(--muted); font-size: 13.5px; margin: 0; }
+.period { font-family: var(--f-display); font-weight: 400; font-size: 34px; line-height: 1.1; }
+.period em { color: var(--muted); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--sheet); font-weight: 600; font-size: 14px; white-space: nowrap;
+}
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: none; border-color: transparent; }
+.btn.ghost:hover { background: var(--accent-soft); }
+.btn.danger { color: var(--rose); }
+.btn.sm { padding: 5px 10px; font-size: 13px; }
+.iconbtn {
+  display: inline-grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--sheet);
+}
+.iconbtn:hover { border-color: var(--muted); }
+.iconbtn.flat { border-color: transparent; background: none; width: 30px; height: 30px; color: var(--muted); }
+.iconbtn.flat:hover { background: var(--accent-soft); color: var(--ink); }
+.iconbtn.flat.is-mark { color: var(--mark); }
+.iconbtn.flat.is-rose { color: var(--rose); }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; text-align: left; }
+.linkbtn:hover { text-decoration: underline; }
+
+/* Status pills */
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+  --icon-size: 12px;
+}
+.pill.mark { background: var(--mark-soft); color: var(--mark); }
+.pill.rose { background: var(--rose-soft); color: var(--rose); }
+.pill.plain { background: var(--paper); color: var(--muted); }
+
+/* Surfaces */
+.panel {
+  background: var(--sheet); border: 1px solid var(--line); border-radius: 14px;
+  padding: 20px 22px; box-shadow: var(--shadow); min-width: 0;
+}
+.panel-title { font-family: var(--f-display); font-weight: 400; font-size: 26px; line-height: 1.1; }
+.sec-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.sec-h .count { font-size: 13px; color: var(--muted); }
+.av {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 12.5px;
+  border: 1px solid var(--line);
+}
+.quote {
+  font-family: var(--f-display); font-style: italic; font-size: 15px; line-height: 1.3;
+  color: var(--muted); border-left: 2px solid var(--mark); padding-left: 8px; margin: 0;
+}
+
+/* Form fields */
+.fld { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; min-width: 0; }
+.fld input, .fld select, .fld textarea {
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--sheet); color: var(--ink); font-weight: 400; font-size: 14.5px; min-width: 0; width: 100%;
+}
+.fld .ng-invalid.ng-touched { border-color: var(--rose); }
+.addrow { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.addrow input, .addrow select { padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); min-width: 0; }
+.addrow input[type='text'] { flex: 1 1 180px; }
+.ruled {
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, var(--rule) 27px, var(--rule) 28px);
+  background-attachment: local;
+  line-height: 28px;
+}
+
+@media (max-width: 640px) {
+  .period { font-size: 28px; }
+  .panel { padding: 16px; }
+}

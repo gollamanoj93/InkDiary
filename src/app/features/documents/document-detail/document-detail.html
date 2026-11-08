@@ -1,0 +1,67 @@
+<app-top-bar>
+  @if (doc()?.linkedDate; as date) {
+    <a class="btn ghost" [routerLink]="['/day', date]"><app-icon name="chevronLeft" /> {{ date | diaryDate }}</a>
+  } @else {
+    <a class="btn ghost" routerLink="/calendar"><app-icon name="chevronLeft" /> Calendar</a>
+  }
+</app-top-bar>
+
+@if (doc(); as d) {
+  <header class="head">
+    <span class="badge">{{ formatLabels[d.format] }}</span>
+    <h1>{{ d.title }}</h1>
+    <p class="meta">
+      {{ d.pageCount }} {{ d.pageCount === 1 ? 'page' : 'pages' }} · {{ fileSize(d.sizeBytes) }} · Scanned {{ d.createdAt | date: 'd MMM y, HH:mm' }}
+      @if (d.linkedDate) { · Linked to <a [routerLink]="['/day', d.linkedDate]">{{ d.linkedDate | diaryDate: 'long' }}</a> }
+    </p>
+  </header>
+
+  <div class="layout">
+    <section class="panel preview" aria-label="Preview">
+      @if (previewError()) {
+        <p class="err">{{ previewError() }}</p>
+      } @else if (!previewUrl()) {
+        <p class="empty">Loading preview…</p>
+      } @else if (pdfUrl(); as url) {
+        <iframe [src]="url" title="PDF preview of {{ d.title }}"></iframe>
+      } @else {
+        <img [src]="previewUrl()" alt="Scanned image: {{ d.title }}" />
+      }
+    </section>
+
+    <div class="side">
+      <section class="panel">
+        <h2 class="panel-title">Share</h2>
+        <app-share-panel [document]="d" />
+      </section>
+
+      <form class="panel details" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <h2 class="panel-title">Details</h2>
+        <label class="fld">Title <input id="doc-title" type="text" formControlName="title" maxlength="160" /></label>
+        <div class="link-row">
+          <label class="check"><input id="doc-link" type="checkbox" formControlName="link" /> <app-icon name="link" /> Link to a diary date</label>
+          @if (form.controls.link.value) {
+            <input id="doc-date" type="date" formControlName="linkedDate" aria-label="Diary date" />
+          }
+        </div>
+        <label class="fld">Notes <textarea id="doc-notes" formControlName="notes" rows="3" maxlength="2000"></textarea></label>
+        @if (error()) {
+          <p class="err" role="alert">{{ error() }}</p>
+        }
+        <div class="actions">
+          <button class="btn danger" type="button" (click)="confirmingDelete.set(true)"><app-icon name="trash" /> Delete</button>
+          <button class="btn primary" type="submit" [disabled]="saving() || form.pristine">{{ saving() ? 'Saving…' : 'Save changes' }}</button>
+        </div>
+        @if (confirmingDelete()) {
+          <div class="confirm" role="alert">
+            <span>Delete “{{ d.title }}”? The file and any share links stop working.</span>
+            <button class="btn sm danger" type="button" (click)="delete()">Delete document</button>
+            <button class="btn sm ghost" type="button" (click)="confirmingDelete.set(false)">Keep</button>
+          </div>
+        }
+      </form>
+    </div>
+  </div>
+} @else {
+  <p class="empty">This document doesn’t exist any more. It may have been deleted.</p>
+}

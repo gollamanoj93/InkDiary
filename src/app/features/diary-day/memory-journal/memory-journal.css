@@ -1,0 +1,54 @@
+.new textarea {
+  width: 100%;
+  min-height: 114px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--paper);
+  font-family: var(--f-display);
+  font-size: 19px;
+  resize: vertical;
+}
+
+.new-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.moods { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.moods label { cursor: pointer; }
+.moods input { position: absolute; opacity: 0; pointer-events: none; }
+.moods span {
+  display: inline-block;
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.moods input:checked + span { background: var(--mark-soft); border-color: var(--mark); color: var(--mark); font-weight: 600; }
+.moods input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.mems {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.mem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sheet);
+}
+.mem.pinned { border-color: var(--mark); box-shadow: inset 3px 0 0 var(--mark); }
+.mem p { margin: 0; font-family: var(--f-display); font-size: 19px; line-height: 1.35; overflow-wrap: anywhere; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: auto; }

@@ -1,0 +1,112 @@
+<a class="brand" routerLink="/calendar"><b>Inkfold</b><span>Diary</span></a>
+
+<div class="quick">
+  <button class="btn primary" type="button" (click)="shell.addContact()">
+    <app-icon name="userPlus" /> Add contact
+  </button>
+  <button class="btn" type="button" (click)="shell.scanDocument()">
+    <app-icon name="scan" /> Scan
+  </button>
+</div>
+
+<div class="side-h">
+  <a class="linkbtn" [routerLink]="['/day', today]">Today’s page</a>
+</div>
+
+<input
+  class="search"
+  id="contact-search"
+  type="search"
+  placeholder="Search contacts and documents"
+  aria-label="Search contacts and documents"
+  [value]="query()"
+  (input)="search($event)"
+/>
+
+<section class="sec" aria-labelledby="contacts-h">
+  <div class="sec-head">
+    <h2 class="label" id="contacts-h">Contacts · {{ contacts.all().length }}</h2>
+  </div>
+  <nav class="clist" aria-label="Contact list">
+    @for (group of groups(); track group.label) {
+      <div class="cgroup">
+        <span class="label">{{ group.label }}</span>
+        @for (c of group.contacts; track c.id) {
+          <a class="crow" [routerLink]="['/contacts', c.id]" routerLinkActive="on">
+            <span class="av">{{ c.name | initials }}</span>
+            <span class="who">
+              <span class="nm">{{ c.name }}</span>
+              <span class="sub">Added {{ c.linkedDate | diaryDate: 'dayShortMonth' }}@if (c.company) { · {{ c.company }}}</span>
+            </span>
+          </a>
+        }
+      </div>
+    } @empty {
+      <p class="empty">
+        @if (query()) {
+          No contacts match that search.
+        } @else {
+          No contacts yet. Use Add contact on any page; it links to the date you are on.
+        }
+      </p>
+    }
+  </nav>
+</section>
+
+<section class="sec" aria-labelledby="documents-h">
+  <div class="sec-head">
+    <h2 class="label" id="documents-h">Documents · {{ documents.all().length }}</h2>
+    <button class="linkbtn" type="button" (click)="shell.scanDocument()">Scan</button>
+  </div>
+  <nav class="clist" aria-label="Document list">
+    @for (group of documentGroups(); track group.label) {
+      <div class="cgroup">
+        <span class="label">{{ group.label }}</span>
+        @for (d of group.documents; track d.id) {
+          <a class="crow" [routerLink]="['/documents', d.id]" routerLinkActive="on">
+            @if (documents.thumbnailUrl(d); as thumb) {
+              <img class="doc-thumb" [src]="thumb" alt="" />
+            } @else {
+              <span class="doc-thumb icon"><app-icon name="file" /></span>
+            }
+            <span class="who">
+              <span class="nm">{{ d.title }}</span>
+              <span class="sub">
+                {{ d.format | uppercase }} · {{ d.pageCount }} {{ d.pageCount === 1 ? 'page' : 'pages' }}@if (d.linkedDate) { · {{ d.linkedDate | diaryDate: 'dayShortMonth' }}}
+              </span>
+            </span>
+          </a>
+        }
+      </div>
+    } @empty {
+      <p class="empty">
+        @if (query()) {
+          No documents match that search.
+        } @else {
+          No documents yet. Use Scan to capture a receipt, letter or form.
+        }
+      </p>
+    }
+  </nav>
+</section>
+
+<footer class="side-foot">
+  @if (session.sampleData()) {
+    <span>Example entries and contacts are loaded so you can try every screen.</span>
+    <button class="linkbtn" type="button" (click)="clearExamples()">Clear examples and start blank</button>
+  }
+  @if (session.user(); as user) {
+    <div class="me">
+      <span class="who">
+        <span class="nm">{{ user.displayName }}</span>
+        <span class="sub">{{ user.email }}</span>
+      </span>
+      <button class="btn sm" type="button" (click)="session.signOut()">Sign out</button>
+    </div>
+  } @else {
+    <div class="device">
+      <span>You’re using Inkfold without an account. Everything is saved in this browser only.</span>
+      <button class="btn sm primary" type="button" (click)="shell.signIn()">Sign in to back up and sync</button>
+    </div>
+  }
+</footer>

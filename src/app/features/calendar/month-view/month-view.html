@@ -1,0 +1,35 @@
+<div class="month">
+  <div class="dow wk" aria-hidden="true">Wk</div>
+  @for (d of weekdays; track d) {
+    <div class="dow">{{ d }}</div>
+  }
+
+  @for (week of weeks(); track week.number) {
+    <div class="wk mono">{{ week.number }}</div>
+    @for (c of week.cells; track c.key) {
+      <a
+        class="cell"
+        [routerLink]="['/day', c.key]"
+        [class.out]="c.outside"
+        [class.today]="c.key === today"
+        [attr.aria-label]="'Open diary page for ' + (c.key | diaryDate: 'long')"
+      >
+        <span class="num">{{ c.day }}</span>
+        @for (t of c.preview; track t.id) {
+          <span class="snip" [class.done]="t.done">{{ t.text }}</span>
+        }
+        <span class="marks">
+          @if (c.total) {
+            <span class="pill" [title]="c.open + ' open of ' + c.total + ' to-dos'">{{ c.open }}<span class="txt">/{{ c.total }} to-do</span></span>
+          }
+          @if (c.alerts) {
+            <span class="pill rose" [title]="c.alerts + ' calendar alerts'"><app-icon name="calendarClock" /><span class="txt">{{ c.alerts }}</span></span>
+          }
+          @if (c.memories) {
+            <span class="pill mark" [title]="c.memories + ' memories'"><app-icon name="book" /><span class="txt">{{ c.memories }}</span></span>
+          }
+        </span>
+      </a>
+    }
+  }
+</div>

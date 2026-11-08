@@ -1,0 +1,30 @@
+.acts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.acts li {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.acts li:first-child {
+  border-top: 0;
+}
+
+.acts .mono {
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.cat {
+  display: block;
+  margin-top: 4px;
+}

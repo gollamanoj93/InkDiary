@@ -1,0 +1,190 @@
+<app-top-bar>
+  <button class="btn ghost" type="button" (click)="leave()"><app-icon name="chevronLeft" /> Back</button>
+</app-top-bar>
+
+<header class="head">
+  <div>
+    <h1 class="period">DocScanner</h1>
+    <p class="lede">Scan pages with your camera or from photos, straighten them, and save them as a PDF or images.</p>
+  </div>
+  <ol class="steps" aria-label="Steps">
+    @for (s of steps; track s.value) {
+      <li [class.on]="step() === s.value" [class.done]="stepIndex() > $index">
+        <button type="button" (click)="goTo(s.value)" [disabled]="!canGo(s.value)" [attr.aria-current]="step() === s.value ? 'step' : null">
+          <span class="n">{{ $index + 1 }}</span> {{ s.label }}
+        </button>
+      </li>
+    }
+  </ol>
+</header>
+
+@if (error()) {
+  <p class="err" role="alert">{{ error() }}</p>
+}
+@if (busy()) {
+  <p class="working" role="status"><span class="spinner" aria-hidden="true"></span>{{ busy() }}</p>
+}
+
+@switch (step()) {
+  @case ('capture') {
+    @if (native) {
+      <div class="sources">
+        <button class="source panel" type="button" (click)="takeNativePhoto()" [disabled]="!!busy()">
+          <app-icon name="camera" />
+          <b>Take a photo</b>
+          <span>Photograph one page. Tap again for the next page. Keep the page flat and well lit.</span>
+        </button>
+        <button class="source panel" type="button" (click)="chooseNativePhotos()" [disabled]="!!busy()">
+          <app-icon name="upload" />
+          <b>Choose photos</b>
+          <span>Pick photos you’ve already taken. Pick several to make a multi-page scan.</span>
+        </button>
+      </div>
+    } @else if (cameraOn()) {
+      <app-scan-camera class="panel" [pageCount]="pages().length" (captured)="addCanvas($event)" (closed)="cameraOn.set(false)" />
+    } @else {
+      <div class="sources">
+        <button class="source panel" type="button" (click)="cameraOn.set(true)">
+          <app-icon name="camera" />
+          <b>Use camera</b>
+          <span>Photograph each page. Works best with the page flat, well lit and filling the frame.</span>
+        </button>
+        <label
+          class="source panel"
+          [class.over]="dragOver()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="dragOver.set(false)"
+          (drop)="onDrop($event)"
+        >
+          <app-icon name="upload" />
+          <b>Upload photos</b>
+          <span>Choose or drop JPEG, PNG or WebP images. Pick several to make a multi-page scan.</span>
+          <input id="scan-files" type="file" accept="image/*" multiple (change)="onFileInput($event)" />
+        </label>
+      </div>
+    }
+  }
+
+  @case ('adjust') {
+    @if (selected(); as page) {
+      <app-scan-page-editor
+        class="panel"
+        [page]="page"
+        (cornersChange)="setCorners(page.id, $event)"
+        (filterChange)="setFilter(page.id, $event)"
+        (rotate)="rotate(page.id, $event)"
+        (resetCrop)="resetCrop(page.id)"
+      />
+    }
+  }
+
+  @case ('save') {
+    <form class="panel save" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <label class="fld">
+        Title
+        <input id="scan-title" type="text" formControlName="title" maxlength="160" />
+      </label>
+
+      <fieldset class="formats">
+        <legend class="label">Save as</legend>
+        @for (f of formats; track f.value) {
+          <label class="format" [class.on]="form.controls.format.value === f.value">
+            <input type="radio" formControlName="format" [value]="f.value" />
+            <b>{{ f.label }}</b>
+            <span>{{ f.hint }}</span>
+          </label>
+        }
+      </fieldset>
+      @if (form.controls.format.value !== 'pdf' && pages().length > 1) {
+        <p class="hint">Each page is saved as its own image: {{ pages().length }} files, numbered in page order.</p>
+      }
+
+      <div class="link-row">
+        <label class="check">
+          <input id="scan-link" type="checkbox" formControlName="link" />
+          <app-icon name="link" /> Link to a diary date
+        </label>
+        @if (form.controls.link.value) {
+          <input id="scan-date" type="date" formControlName="linkedDate" aria-label="Diary date" />
+        }
+      </div>
+
+      <label class="fld">
+        Notes <span class="opt">(optional)</span>
+        <textarea id="scan-notes" formControlName="notes" rows="3" maxlength="2000"></textarea>
+      </label>
+
+      <div class="actions">
+        <button class="btn ghost" type="button" (click)="goTo('adjust')">Back to adjust</button>
+        <button class="btn primary" type="submit" [disabled]="!!busy()">
+          <app-icon name="check" /> Save {{ pages().length }} {{ pages().length === 1 ? 'page' : 'pages' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  @case ('done') {
+    <section class="panel done">
+      <h2 class="panel-title">{{ saved().length === 1 ? 'Your scan is saved' : saved().length + ' images saved' }}</h2>
+      @for (d of saved(); track d.id) {
+        <article class="saved">
+          <div class="saved-h">
+            <span class="file"><app-icon name="file" /></span>
+            <div class="meta">
+              <a [routerLink]="['/documents', d.id]">{{ d.title }}</a>
+              <span class="sub">
+                {{ formatLabels[d.format] }} · {{ d.pageCount }} {{ d.pageCount === 1 ? 'page' : 'pages' }} · {{ fileSize(d.sizeBytes) }}
+                @if (d.linkedDate) { · Linked to {{ d.linkedDate | diaryDate: 'long' }} }
+              </span>
+            </div>
+          </div>
+          <app-share-panel [document]="d" />
+        </article>
+      }
+      <div class="actions">
+        <button class="btn" type="button" (click)="scanAnother()"><app-icon name="scan" /> Scan another</button>
+        <button class="btn primary" type="button" (click)="leave()">Done</button>
+      </div>
+    </section>
+  }
+}
+
+@if (pages().length && step() !== 'done') {
+  <section class="strip panel" aria-label="Pages">
+    <div class="strip-h">
+      <span class="label">Pages · {{ pages().length }}</span>
+      @if (step() === 'capture' && !cameraOn()) {
+        <span class="hint">Add more, or continue to adjust each page.</span>
+      }
+    </div>
+    <ol class="thumbs">
+      @for (p of pages(); track p.id; let i = $index; let first = $first; let last = $last) {
+        <li [class.on]="step() === 'adjust' && selected()?.id === p.id">
+          <button class="thumb" type="button" (click)="select(p.id)" [attr.aria-label]="'Edit page ' + (i + 1)">
+            <img [src]="p.thumb" alt="" />
+            <span class="num">{{ i + 1 }}</span>
+          </button>
+          <div class="thumb-acts">
+            <button class="iconbtn flat" type="button" [disabled]="first" (click)="move(p.id, -1)" [attr.aria-label]="'Move page ' + (i + 1) + ' earlier'">
+              <app-icon name="chevronLeft" />
+            </button>
+            <button class="iconbtn flat" type="button" (click)="remove(p.id)" [attr.aria-label]="'Remove page ' + (i + 1)">
+              <app-icon name="trash" />
+            </button>
+            <button class="iconbtn flat" type="button" [disabled]="last" (click)="move(p.id, 1)" [attr.aria-label]="'Move page ' + (i + 1) + ' later'">
+              <app-icon name="chevronRight" />
+            </button>
+          </div>
+        </li>
+      }
+    </ol>
+    <div class="strip-foot">
+      @if (step() === 'capture') {
+        <button class="btn primary" type="button" (click)="goTo('adjust')" [disabled]="!!busy()">Adjust pages <app-icon name="chevronRight" /></button>
+      } @else if (step() === 'adjust') {
+        <button class="btn" type="button" (click)="goTo('capture')">Add pages</button>
+        <button class="btn primary" type="button" (click)="goTo('save')" [disabled]="!!busy()">Continue to save <app-icon name="chevronRight" /></button>
+      }
+    </div>
+  </section>
+}

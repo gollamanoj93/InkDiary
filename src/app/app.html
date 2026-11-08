@@ -1,0 +1,10 @@
+@if (!shell.onSignInPage()) {
+  <app-sidebar />
+  @if (shell.navOpen()) {
+    <button class="scrim" type="button" aria-label="Close contacts" (click)="shell.closeNav()"></button>
+  }
+}
+<main class="main">
+  <router-outlet />
+</main>
+<app-toast-host />

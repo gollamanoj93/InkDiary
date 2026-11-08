@@ -1,0 +1,52 @@
+<div class="row">
+  @if (canShareFiles) {
+    <button class="btn primary" type="button" (click)="share()" [disabled]="!!busy()">
+      <app-icon name="share" /> Share…
+    </button>
+  }
+  <button class="btn" type="button" (click)="download()" [disabled]="!!busy()">
+    <app-icon name="download" /> {{ native ? 'Save to phone' : 'Download' }}
+  </button>
+  @if (busy()) {
+    <span class="busy" role="status">{{ busy() }}</span>
+  }
+</div>
+
+@if (!linksAvailable()) {
+  <p class="hint">
+    Share links let someone without Inkfold download this file. They need an account, because the file is stored online.
+    <button class="linkbtn" type="button" (click)="shell.signIn()">Sign in</button>
+  </p>
+} @else {
+<div class="links">
+  <div class="row">
+    <span class="label">Share link</span>
+    <label class="sr" for="share-duration-{{ document().id }}">Link works for</label>
+    <select id="share-duration-{{ document().id }}" [value]="duration()" (change)="setDuration($event)">
+      @for (d of durations; track d[0]) {
+        <option [value]="d[0]">Works for {{ d[1] }}</option>
+      }
+    </select>
+    <button class="btn sm" type="button" (click)="createLink()" [disabled]="!!busy()">
+      <app-icon name="link" /> Create link
+    </button>
+  </div>
+
+  @for (link of links(); track link.id) {
+    <div class="link">
+      @if (link.url) {
+        <input class="url mono" type="text" readonly [value]="link.url" aria-label="Share link" (focus)="$any($event.target).select()" />
+        <button class="iconbtn flat" type="button" aria-label="Copy link" title="Copy link" (click)="copy(link.url)">
+          <app-icon name="copy" />
+        </button>
+      } @else {
+        <span class="url quiet">Link created {{ link.createdAt | date: 'd MMM, HH:mm' }}</span>
+      }
+      <span class="exp">Expires {{ link.expiresAt | date: 'd MMM, HH:mm' }}</span>
+      <button class="btn sm danger" type="button" (click)="revoke(link)">Revoke</button>
+    </div>
+  } @empty {
+    <p class="hint">A link lets someone without an Inkfold account download this document. It stops working when it expires or when you revoke it.</p>
+  }
+</div>
+}

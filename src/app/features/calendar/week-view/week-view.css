@@ -1,0 +1,45 @@
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wcol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 340px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.wcol.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+.whead {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px 10px;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 12px 12px 0 0;
+}
+.whead:hover { background: var(--accent-soft); }
+.d { font-family: var(--f-display); font-size: 30px; line-height: 1; }
+.d small { font-size: 16px; color: var(--muted); }
+
+.wbody { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; font-size: 13px; }
+
+.witem { display: flex; gap: 6px; align-items: baseline; min-width: 0; --icon-size: 12px; }
+.witem > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.witem .mono { flex: none; font-size: 11px; color: var(--muted); }
+.witem.done > span:last-child { text-decoration: line-through; color: var(--muted); }
+.witem.activity > span:last-child { color: var(--muted); }
+.witem.alert { color: var(--rose); }
+
+.quote { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+@media (max-width: 1100px) { .week { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 880px) { .week { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .week { grid-template-columns: minmax(0, 1fr); }
+  .wcol { min-height: 0; }
+}

@@ -1,0 +1,34 @@
+<div class="sec-h">
+  <h2 class="panel-title">Daily activities</h2>
+  <span class="count">{{ activities().length }} logged</span>
+</div>
+
+@if (activities().length) {
+  <ul class="acts">
+    @for (a of activities(); track a.id) {
+      <li>
+        <span class="mono">{{ a.time }}</span>
+        <span>
+          {{ a.text }}
+          <span class="cat"><span class="pill plain">{{ a.category }}</span></span>
+        </span>
+        <button class="iconbtn flat" type="button" aria-label="Delete activity" (click)="diary.deleteActivity(date(), a.id)">
+          <app-icon name="x" />
+        </button>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="empty">What did you do today? Log it with a time.</p>
+}
+
+<form class="addrow" (submit)="add($event, actTime, actCategory, actText)">
+  <input #actTime type="time" id="new-activity-time" aria-label="Time" [value]="defaultTime" required />
+  <select #actCategory id="new-activity-category" aria-label="Category">
+    @for (c of categories; track c) {
+      <option>{{ c }}</option>
+    }
+  </select>
+  <input #actText type="text" id="new-activity-text" placeholder="Activity" aria-label="Activity" />
+  <button class="btn" type="submit"><app-icon name="plus" /> Log</button>
+</form>

@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Inkday full stack" type="CompoundRunConfigurationType">
+    <toRun name="Inkday API" type="Application" />
+    <toRun name="Inkday web (Angular)" type="ShConfigurationType" />
+    <method v="2" />
+  </configuration>
+</component>

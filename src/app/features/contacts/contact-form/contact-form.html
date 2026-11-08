@@ -1,0 +1,78 @@
+<app-top-bar>
+  <button class="btn ghost" type="button" (click)="cancel()"><app-icon name="chevronLeft" /> Back</button>
+</app-top-bar>
+
+<div class="wrap">
+  <h1 class="period">{{ existing() ? 'Edit contact' : 'New contact' }}</h1>
+  <p class="lede">
+    @if (existing()) {
+      Changes save to this contact everywhere it appears.
+    } @else {
+      Opened from {{ origin() }}. The contact is linked to the date below and shows on that day’s diary page.
+    }
+  </p>
+
+  <form class="panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="link-banner">
+      <label class="fld inline">
+        <app-icon name="calendarClock" /> Linked to date
+        <input type="date" id="cf-linkedDate" formControlName="linkedDate" />
+      </label>
+      <span class="hint">Defaults to the day you added them from</span>
+    </div>
+
+    <div class="grid">
+      @for (section of sections; track section.title) {
+        <div class="sec label">{{ section.title }}</div>
+        @for (f of section.fields; track f.key) {
+          <label class="fld" [class.wide]="f.type === 'textarea'">
+            <span>
+              {{ f.label }}
+              @if (f.required) {
+                <span class="req" aria-hidden="true">*</span>
+              }
+            </span>
+            @switch (f.type) {
+              @case ('textarea') {
+                <textarea
+                  [id]="'cf-' + f.key"
+                  [formControlName]="f.key"
+                  [rows]="f.key === 'notes' ? 4 : 2"
+                  [placeholder]="f.placeholder ?? ''"
+                ></textarea>
+              }
+              @case ('select') {
+                <select [id]="'cf-' + f.key" [formControlName]="f.key">
+                  <option value="">Choose…</option>
+                  @for (o of howMetOptions; track o) {
+                    <option [value]="o">{{ o }}</option>
+                  }
+                </select>
+              }
+              @default {
+                <input
+                  [id]="'cf-' + f.key"
+                  [type]="f.type"
+                  [formControlName]="f.key"
+                  [placeholder]="f.placeholder ?? ''"
+                  [attr.aria-required]="f.required ? 'true' : null"
+                />
+              }
+            }
+          </label>
+        }
+      }
+    </div>
+
+    @if (error()) {
+      <p class="err" role="alert">{{ error() }}</p>
+    }
+
+    <div class="actions">
+      <button class="btn ghost" type="button" (click)="cancel()">Cancel</button>
+      <button class="btn primary" type="submit" [disabled]="saving()">
+        <app-icon name="userPlus" /> {{ saving() ? 'Saving…' : existing() ? 'Save changes' : 'Save contact' }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,44 @@
+<div class="dayv">
+  <section class="panel">
+    <h2 class="panel-title">Timeline</h2>
+    @if (timeline().length) {
+      <ul class="timeline">
+        @for (row of timeline(); track row.id) {
+          <li>
+            <span class="mono">{{ row.time }}</span>
+            <span class="dot" [class]="row.kind"></span>
+            <span>
+              @if (row.kind === 'reminder') {
+                <app-icon name="bell" />
+              }
+              {{ row.text }}
+              <span class="pill" [class.plain]="row.kind === 'activity'" [class.mark]="row.kind === 'reminder'" [class.rose]="row.kind === 'alert'">
+                @if (row.kind === 'alert') {
+                  <app-icon name="calendarClock" />
+                }
+                {{ row.tag }}
+              </span>
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="empty spaced">No timed activities, reminders or alerts on this day.</p>
+    }
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">{{ date() | diaryDate: 'dayMonth' }}</h2>
+    <p class="meta">Day {{ stats().dayOfYear }} of {{ stats().daysInYear }} · Week {{ stats().week }}</p>
+    <dl class="kv">
+      <div><dt>To-dos open</dt><dd>{{ stats().openTodos }} of {{ stats().totalTodos }}</dd></div>
+      <div><dt>Activities logged</dt><dd>{{ stats().activities }}</dd></div>
+      <div><dt>Memories</dt><dd>{{ stats().memories }}</dd></div>
+      <div><dt>Contacts added</dt><dd>{{ stats().contacts }}</dd></div>
+    </dl>
+    @if (entry().memories[0]; as memory) {
+      <p class="quote spaced">{{ memory.text }}</p>
+    }
+    <a class="btn primary open" [routerLink]="['/day', date()]"><app-icon name="book" /> Open diary page</a>
+  </section>
+</div>

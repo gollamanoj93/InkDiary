@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+}
+:host(:first-child) { border-top: 0; }
+
+.row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+}
+
+.row input[type='checkbox'] { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); }
+.body { min-width: 0; }
+.txt { overflow-wrap: anywhere; cursor: pointer; }
+:host(.done) .txt { text-decoration: line-through; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.acts { display: flex; gap: 2px; }
+
+.editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin: 10px 0 2px 32px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.ttl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; font-weight: 600; font-size: 13.5px; }
+.ttl small { font-weight: 400; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .editor { margin-left: 0; }
+}

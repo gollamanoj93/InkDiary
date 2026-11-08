@@ -1,0 +1,105 @@
+@let t = todo();
+<div class="row">
+  <input
+    type="checkbox"
+    [id]="'chk-' + t.id"
+    [checked]="t.done"
+    (change)="diary.toggleTodo(date(), t.id)"
+    aria-label="Mark done"
+  />
+  <div class="body">
+    <label class="txt" [for]="'chk-' + t.id">{{ t.text }}</label>
+    @if (t.reminder || t.alert) {
+      <div class="chips">
+        @if (t.reminder; as r) {
+          <span class="pill mark"><app-icon name="bell" /> {{ r.time }} · {{ repeatLabels[r.repeat] }}</span>
+        }
+        @if (t.alert; as a) {
+          <span class="pill rose">
+            <app-icon name="calendarClock" /> {{ a.date | diaryDate }}, {{ a.time }} · {{ leadLabels[a.before] | lowercase }}
+          </span>
+        }
+      </div>
+    }
+  </div>
+  <div class="acts">
+    <button
+      class="iconbtn flat"
+      type="button"
+      [class.is-mark]="t.reminder"
+      [attr.aria-expanded]="editing() === 'reminder'"
+      aria-label="Set reminder"
+      title="Reminder"
+      (click)="toggleEditor('reminder')"
+    >
+      <app-icon name="bell" />
+    </button>
+    <button
+      class="iconbtn flat"
+      type="button"
+      [class.is-rose]="t.alert"
+      [attr.aria-expanded]="editing() === 'alert'"
+      aria-label="Add calendar alert"
+      title="Calendar alert"
+      (click)="toggleEditor('alert')"
+    >
+      <app-icon name="calendarClock" />
+    </button>
+    <button class="iconbtn flat" type="button" aria-label="Delete to-do" title="Delete" (click)="diary.deleteTodo(date(), t.id)">
+      <app-icon name="trash" />
+    </button>
+  </div>
+</div>
+
+@if (editing() === 'reminder') {
+  <form class="editor" (submit)="saveReminder($event, remTime.value, remRepeat.value)">
+    <span class="ttl"><app-icon name="bell" /> Reminder</span>
+    <label class="fld">
+      Time
+      <input #remTime type="time" [id]="'rem-time-' + t.id" [value]="t.reminder?.time ?? '09:00'" required />
+    </label>
+    <label class="fld">
+      Repeat
+      <select #remRepeat [id]="'rem-repeat-' + t.id">
+        @for (opt of repeatOptions; track opt[0]) {
+          <option [value]="opt[0]" [selected]="(t.reminder?.repeat ?? 'none') === opt[0]">{{ opt[1] }}</option>
+        }
+      </select>
+    </label>
+    <button class="btn primary sm" type="submit">Set reminder</button>
+    @if (t.reminder) {
+      <button class="btn sm danger" type="button" (click)="removeReminder()">Remove</button>
+    }
+    <button class="btn sm ghost" type="button" (click)="editing.set(null)">Cancel</button>
+  </form>
+}
+
+@if (editing() === 'alert') {
+  <form class="editor" (submit)="saveAlert($event, alertDate.value, alertTime.value, alertLead.value)">
+    <span class="ttl">
+      <app-icon name="calendarClock" /> Calendar alert
+      <small>appears on the chosen date in every calendar view</small>
+    </span>
+    <label class="fld">
+      Date
+      <input #alertDate type="date" [id]="'alert-date-' + t.id" [value]="t.alert?.date ?? date()" required />
+    </label>
+    <label class="fld">
+      Time
+      <input #alertTime type="time" [id]="'alert-time-' + t.id" [value]="t.alert?.time ?? '09:00'" required />
+    </label>
+    <label class="fld">
+      Alert me
+      <select #alertLead [id]="'alert-lead-' + t.id">
+        @for (opt of leadOptions; track opt[0]) {
+          <option [value]="opt[0]" [selected]="(t.alert?.before ?? '10m') === opt[0]">{{ opt[1] }}</option>
+        }
+      </select>
+    </label>
+    <button class="btn primary sm" type="submit">Add to calendar</button>
+    @if (t.alert) {
+      <button class="btn sm danger" type="button" (click)="removeAlert()">Remove</button>
+    }
+    <button class="btn sm ghost" type="button" (click)="editing.set(null)">Cancel</button>
+  </form>
+}

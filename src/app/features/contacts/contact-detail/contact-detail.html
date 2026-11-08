@@ -1,0 +1,45 @@
+<app-top-bar>
+  <a class="btn ghost" routerLink="/calendar"><app-icon name="chevronLeft" /> Calendar</a>
+</app-top-bar>
+
+@if (contact(); as c) {
+  <section class="panel wrap">
+    <header class="head">
+      <span class="av big">{{ c.name | initials }}</span>
+      <div class="title">
+        <h1>{{ c.name }}</h1>
+        @if (c.role || c.company) {
+          <p>{{ c.role }}@if (c.role && c.company) {, }{{ c.company }}</p>
+        }
+      </div>
+      <div class="head-actions">
+        <a class="btn" [routerLink]="['/contacts', c.id, 'edit']"><app-icon name="edit" /> Edit</a>
+        <button class="btn danger" type="button" (click)="confirmingDelete.set(true)"><app-icon name="trash" /> Delete</button>
+      </div>
+    </header>
+
+    @if (confirmingDelete()) {
+      <div class="confirm" role="alert">
+        <span>Delete {{ c.name }}? This removes them from the contact list and from {{ c.linkedDate | diaryDate }}.</span>
+        <button class="btn sm danger" type="button" (click)="delete()">Delete contact</button>
+        <button class="btn sm ghost" type="button" (click)="confirmingDelete.set(false)">Keep</button>
+      </div>
+    }
+
+    <div class="links">
+      <a class="btn sm" [routerLink]="['/day', c.linkedDate]"><app-icon name="book" /> Added on {{ c.linkedDate | diaryDate: 'long' }}</a>
+      @if (c.followUp) {
+        <a class="btn sm follow" [routerLink]="['/day', c.followUp]"><app-icon name="bell" /> Follow up {{ c.followUp | diaryDate }}</a>
+      }
+    </div>
+
+    <dl class="dl">
+      @for (row of details(); track row[0]) {
+        <dt>{{ row[0] }}</dt>
+        <dd>{{ row[1] }}</dd>
+      }
+    </dl>
+  </section>
+} @else {
+  <p class="empty">This contact doesn’t exist any more. It may have been deleted.</p>
+}

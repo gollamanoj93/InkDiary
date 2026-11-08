@@ -1,0 +1,53 @@
+<div class="sec-h">
+  <h2 class="panel-title">Memories to remember</h2>
+  <span class="count">{{ memories().length }} noted</span>
+</div>
+
+<form class="new" (submit)="save($event, memoryText)">
+  <textarea
+    #memoryText
+    id="new-memory"
+    class="ruled"
+    placeholder="Write down a moment from today you want to keep…"
+    aria-label="New memory"
+  ></textarea>
+  <div class="new-foot">
+    <div class="moods" role="radiogroup" aria-label="Mood">
+      @for (m of moods; track m) {
+        <label>
+          <input type="radio" name="mood" [id]="'mood-' + m" [value]="m" [checked]="mood() === m" (change)="mood.set(m)" />
+          <span>{{ m }}</span>
+        </label>
+      }
+    </div>
+    <button class="btn primary" type="submit">Save memory</button>
+  </div>
+</form>
+
+@if (memories().length) {
+  <div class="mems">
+    @for (m of memories(); track m.id) {
+      <article class="mem" [class.pinned]="m.pinned">
+        <p>{{ m.text }}</p>
+        <div class="foot">
+          <span class="pill mark">{{ m.mood }}</span>
+          <span>
+            <button
+              class="iconbtn flat"
+              type="button"
+              [class.is-mark]="m.pinned"
+              [attr.aria-pressed]="m.pinned"
+              [attr.aria-label]="m.pinned ? 'Unpin memory' : 'Pin memory'"
+              (click)="diary.toggleMemoryPin(date(), m.id)"
+            >
+              <app-icon name="pin" />
+            </button>
+            <button class="iconbtn flat" type="button" aria-label="Delete memory" (click)="diary.deleteMemory(date(), m.id)">
+              <app-icon name="trash" />
+            </button>
+          </span>
+        </div>
+      </article>
+    }
+  </div>
+}

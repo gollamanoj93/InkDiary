@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch screen on Android 11 and older (Android 12+ uses the system splash with the same icon). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/inkday_paper" />
+    <item android:drawable="@drawable/ic_inkday_splash" android:gravity="center" android:width="160dp" android:height="160dp" />
+</layer-list>

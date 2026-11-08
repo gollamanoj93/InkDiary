@@ -1,0 +1,27 @@
+<app-top-bar>
+  <a class="btn ghost" routerLink="/calendar" [queryParams]="{ view: 'month', date: day() }">
+    <app-icon name="chevronLeft" /> Calendar
+  </a>
+</app-top-bar>
+
+<header class="entry-h">
+  <div>
+    <h1 class="wd">{{ day() | diaryDate: 'weekday' }}</h1>
+    <p class="dt">{{ day() | diaryDate: 'long' }}</p>
+    <p class="meta">
+      Day {{ meta().dayOfYear }} of {{ meta().daysInYear }} · Week {{ meta().week }}@if (isToday()) { · Today}
+    </p>
+  </div>
+  <nav class="stepper" aria-label="Change day">
+    <a class="iconbtn" [routerLink]="['/day', previous()]" aria-label="Previous day"><app-icon name="chevronLeft" /></a>
+    <a class="iconbtn" [routerLink]="['/day', next()]" aria-label="Next day"><app-icon name="chevronRight" /></a>
+  </nav>
+</header>
+
+<div class="entry-grid">
+  <app-todo-list class="panel" [date]="day()" />
+  <app-activity-log class="panel" [date]="day()" />
+  <app-memory-journal class="panel full" [date]="day()" />
+  <app-day-contacts class="panel full" [date]="day()" />
+  <app-day-documents class="panel full" [date]="day()" />
+</div>

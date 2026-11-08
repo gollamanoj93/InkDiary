@@ -1,0 +1,709 @@
+<title>Inkfold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a contact ledger fixed as the spine on the left; calendar views and diary pages sit on the right like loose sheets on a desk */
+:root{
+  --paper:#F2F4F8; --sheet:#FFFFFF; --ink:#1B2232; --muted:#5B6478; --line:#DCE1EA; --rule:#E3E9F3;
+  --accent:#2D47A0; --accent-ink:#FFFFFF; --accent-soft:#E6EBF9;
+  --mark:#8A5D00; --mark-soft:#FBEFD2; --rose:#B0354F; --rose-soft:#FBE5EA; --ok:#2B7A57;
+  --shadow:0 1px 2px rgba(20,30,60,.06),0 8px 28px rgba(20,30,60,.07); --scrim:rgba(15,20,35,.4);
+  --f-display:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --f-ui:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11141B; --sheet:#191E28; --ink:#E5E8F0; --muted:#9AA3B6; --line:#2B3241; --rule:#262D3B;
+  --accent:#93A9F2; --accent-ink:#0F1424; --accent-soft:#222B46;
+  --mark:#F0C35A; --mark-soft:#3A3020; --rose:#F08498; --rose-soft:#3D2129; --ok:#62C495;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.3); --scrim:rgba(0,0,0,.55); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11141B; --sheet:#191E28; --ink:#E5E8F0; --muted:#9AA3B6; --line:#2B3241; --rule:#262D3B;
+  --accent:#93A9F2; --accent-ink:#0F1424; --accent-soft:#222B46;
+  --mark:#F0C35A; --mark-soft:#3A3020; --rose:#F08498; --rose-soft:#3D2129; --ok:#62C495;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.3); --scrim:rgba(0,0,0,.55); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{margin:0;text-wrap:balance}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.app{display:grid;grid-template-columns:292px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--sheet);border-right:1px solid var(--line);padding:22px 18px;display:flex;flex-direction:column;gap:18px}
+.main{padding:20px 32px 56px;min-width:0}
+.scrim{display:none}
+
+/* sidebar */
+.brand{display:flex;align-items:baseline;gap:8px}
+.brand b{font-family:var(--f-display);font-weight:400;font-size:30px;line-height:1}
+.brand span{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.side-h{display:flex;justify-content:space-between;align-items:center}
+.label{font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.search{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.clist{display:flex;flex-direction:column;gap:14px}
+.cgroup{display:flex;flex-direction:column;gap:2px}
+.cgroup>.label{padding:0 8px 4px}
+.crow{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border-radius:8px;border:0;background:none;text-align:left;width:100%}
+.crow:hover,.crow.on{background:var(--accent-soft)}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12.5px;border:1px solid var(--line)}
+.crow .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .sub{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-foot{margin-top:auto;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);font-weight:600;text-align:left}
+.linkbtn:hover{text-decoration:underline}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:none;border-color:transparent}
+.btn.ghost:hover{background:var(--accent-soft)}
+.btn.danger{color:var(--rose)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.iconbtn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--sheet)}
+.iconbtn:hover{border-color:var(--muted)}
+.iconbtn.flat{border-color:transparent;background:none;width:30px;height:30px;color:var(--muted)}
+.iconbtn.flat:hover{background:var(--accent-soft);color:var(--ink)}
+.iconbtn.flat.set-mark{color:var(--mark)} .iconbtn.flat.set-rose{color:var(--rose)}
+
+/* top bar */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:22px}
+.top .grow{flex:1}
+.menu-btn{display:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:3px;background:var(--sheet)}
+.seg button{border:0;background:none;padding:6px 14px;border-radius:6px;font-weight:600;font-size:13.5px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.period{font-family:var(--f-display);font-size:34px;line-height:1.1}
+.period em{color:var(--muted)}
+
+/* month */
+.month{display:grid;grid-template-columns:46px repeat(7,minmax(0,1fr));background:var(--sheet);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.dow{padding:10px 10px 8px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.wk{display:grid;place-items:start center;padding-top:12px;font-size:11px;color:var(--muted);border-top:1px solid var(--rule);background:var(--paper)}
+.cell{min-height:118px;border:0;border-top:1px solid var(--rule);border-left:1px solid var(--rule);background:none;text-align:left;padding:8px 9px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.cell:hover{background:var(--accent-soft)}
+.cell.out{color:var(--muted);background:color-mix(in srgb,var(--paper) 55%,transparent)}
+.cell .num{font-family:var(--f-display);font-size:22px;line-height:1;display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%}
+.cell.today .num{background:var(--accent);color:var(--accent-ink)}
+.cell .snip{font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cell .snip.done{text-decoration:line-through;color:var(--muted)}
+.marks{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill svg.i{width:12px;height:12px}
+.pill.mark{background:var(--mark-soft);color:var(--mark)}
+.pill.rose{background:var(--rose-soft);color:var(--rose)}
+.pill.ok{background:none;color:var(--ok);padding-left:0}
+.pill.plain{background:var(--paper);color:var(--muted)}
+
+/* week */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.wcol{background:var(--sheet);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-width:0;min-height:340px}
+.wcol.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.whead{border:0;background:none;text-align:left;padding:12px 12px 10px;border-bottom:1px solid var(--rule);display:flex;flex-direction:column}
+.whead:hover{background:var(--accent-soft);border-radius:12px 12px 0 0}
+.whead .d{font-family:var(--f-display);font-size:30px;line-height:1}
+.wbody{padding:10px 12px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.witem{display:flex;gap:6px;align-items:baseline;min-width:0}
+.witem span:last-child{min-width:0;overflow-wrap:anywhere}
+.witem .mono{font-size:11px;color:var(--muted);flex:none}
+.witem.done span:last-child{text-decoration:line-through;color:var(--muted)}
+.wmem{font-family:var(--f-display);font-style:italic;font-size:15px;line-height:1.3;color:var(--muted);border-left:2px solid var(--mark);padding-left:8px}
+.empty{color:var(--muted);font-size:13px}
+
+/* day */
+.dayv{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow);min-width:0}
+.panel>h2,.sec-h h2{font-family:var(--f-display);font-weight:400;font-size:26px;line-height:1.1}
+.timeline{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column}
+.timeline li{display:grid;grid-template-columns:62px 14px minmax(0,1fr);gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--rule)}
+.timeline li:first-child{border-top:0}
+.timeline .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--accent)}
+.timeline .dot.mark{background:var(--mark)} .timeline .dot.rose{background:var(--rose)}
+.timeline .mono{font-size:13px;color:var(--muted);padding-top:2px}
+.kv{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.kv div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--rule);padding-bottom:8px}
+.kv b{font-variant-numeric:tabular-nums}
+
+/* entry page */
+.entry-h{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.entry-h .wd{font-family:var(--f-display);font-size:clamp(44px,7vw,68px);line-height:.95}
+.entry-h .dt{font-size:17px;font-weight:600;margin-top:6px}
+.entry-h .meta{color:var(--muted);font-size:13px;margin-top:2px}
+.entry-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+.entry-grid .full{grid-column:1/-1}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.sec-h .count{font-size:13px;color:var(--muted)}
+.todos{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
+.todo{border-top:1px solid var(--rule);padding:10px 0}
+.todo:first-child{border-top:0}
+.todo-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start}
+.todo-row input[type=checkbox]{width:18px;height:18px;margin:3px 0 0;accent-color:var(--accent)}
+.todo .txt{overflow-wrap:anywhere}
+.todo.done .txt{text-decoration:line-through;color:var(--muted)}
+.todo .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.todo .acts{display:flex;gap:2px}
+.editor{margin:10px 0 2px 32px;padding:12px 14px;border-radius:10px;background:var(--paper);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.editor .ttl{width:100%;font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:6px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:600;min-width:0}
+.fld input,.fld select,.fld textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink);font-weight:400;font-size:14.5px;min-width:0;width:100%}
+.addrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.addrow input,.addrow select{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--paper);min-width:0}
+.addrow input[type=text]{flex:1 1 180px}
+.acts-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
+.acts-list li{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--rule)}
+.acts-list li:first-child{border-top:0}
+.acts-list .mono{color:var(--accent);font-size:13px}
+.ruled{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--rule) 27px,var(--rule) 28px);line-height:28px;background-attachment:local}
+.mems{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.mem{border:1px solid var(--line);border-radius:10px;padding:12px 14px 10px;background:var(--sheet);display:flex;flex-direction:column;gap:8px;min-width:0}
+.mem.pinned{border-color:var(--mark);box-shadow:inset 3px 0 0 var(--mark)}
+.mem p{margin:0;font-family:var(--f-display);font-size:19px;padding-top:0}
+.mem .foot{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.mem-new textarea{width:100%;min-height:114px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background-color:var(--paper);font-family:var(--f-display);font-size:19px;resize:vertical}
+.moods{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.moods label{cursor:pointer}
+.moods input{position:absolute;opacity:0;pointer-events:none}
+.moods span{display:inline-block;padding:4px 11px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:500}
+.moods input:checked+span{background:var(--mark-soft);border-color:var(--mark);color:var(--mark);font-weight:600}
+.moods input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pcard{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:none;text-align:left}
+.pcard:hover{border-color:var(--accent)}
+.pcard .sub{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard.add{border-style:dashed;color:var(--accent);font-weight:600;grid-template-columns:34px 1fr}
+
+/* contact form & detail */
+.form-wrap{max-width:860px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+.form-grid .full{grid-column:1/-1}
+.form-sec{grid-column:1/-1;padding-top:10px;margin-top:4px;border-top:1px solid var(--rule)}
+.req{color:var(--rose)}
+.link-banner{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:var(--accent-soft);margin-bottom:18px}
+.link-banner .fld{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
+.link-banner .fld input{width:auto}
+.form-acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.err{color:var(--rose);font-size:13px}
+.detail-h{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.detail-h .av{width:64px;height:64px;font-size:22px}
+.detail-h h1{font-family:var(--f-display);font-weight:400;font-size:44px;line-height:1}
+.dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0;margin:18px 0 0}
+.dl dt,.dl dd{padding:11px 0;border-top:1px solid var(--rule);margin:0}
+.dl dt{color:var(--muted);font-size:13px;font-weight:600}
+.dl dd{overflow-wrap:anywhere;white-space:pre-wrap}
+.confirm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--rose-soft);margin-top:14px}
+
+.toasts{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:60;max-width:min(380px,calc(100vw - 32px))}
+.toast{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;background:var(--ink);color:var(--paper);box-shadow:var(--shadow);font-size:14px;animation:tin .2s ease-out}
+.toast.alert{background:var(--rose);color:#fff}
+@keyframes tin{from{transform:translateY(8px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}.side{transition:none!important}}
+
+@media (max-width:1100px){.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:880px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);z-index:50;transform:translateX(-102%);transition:transform .22s ease;padding-top:calc(22px + env(safe-area-inset-top,0px));padding-left:max(18px,env(safe-area-inset-left,0px))}
+  .app.nav-open .side{transform:none;box-shadow:var(--shadow)}
+  .app.nav-open .scrim{display:block;position:fixed;inset:0;background:var(--scrim);z-index:45;border:0}
+  .menu-btn{display:inline-grid}
+  .main{padding:16px 16px 48px}
+  .dayv,.entry-grid{grid-template-columns:minmax(0,1fr)}
+  .week{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .month{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .wk{display:none}
+  .dow{padding:8px 4px;text-align:center;font-size:10.5px;letter-spacing:.04em}
+  .cell{min-height:64px;padding:5px 3px;align-items:center}
+  .cell .snip,.marks .txt{display:none}
+  .marks{justify-content:center}
+  .pill{padding:2px 4px}
+  .week{grid-template-columns:minmax(0,1fr)}
+  .wcol{min-height:0}
+  .form-grid{grid-template-columns:minmax(0,1fr)}
+  .dl{grid-template-columns:minmax(0,1fr)}
+  .dl dd{border-top:0;padding-top:0}
+  .panel{padding:16px}
+  .period{font-size:28px}
+}
+</style>
+
+<div class="app" id="app">
+  <aside class="side" id="side" aria-label="Contacts"></aside>
+  <button class="scrim" id="scrim" data-act="close-nav" aria-label="Close contacts"></button>
+  <main class="main" id="main"></main>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const ICON = {
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  left:'<path d="M15 18l-6-6 6-6"/>', right:'<path d="M9 18l6-6-6-6"/>',
+  bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M12 14v2.5l1.5 1"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  userplus:'<circle cx="10" cy="8" r="4"/><path d="M2 21c0-4 4-6 8-6 1.5 0 3 .3 4.3.9"/><path d="M19 14v6M16 17h6"/>',
+  x:'<path d="M18 6L6 18M6 6l12 12"/>', trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  pin:'<path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/>', menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  book:'<path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const key = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const fmt = (d,o) => d.toLocaleDateString('en-GB',o);
+const short = k => fmt(parse(k),{weekday:'short',day:'numeric',month:'short'});
+const longD = k => fmt(parse(k),{day:'numeric',month:'long',year:'numeric'});
+const dayOfYear = d => Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate()) - new Date(d.getFullYear(),0,1))/864e5)+1;
+const daysInYear = y => (new Date(y,1,29).getMonth()===1) ? 366 : 365;
+const isoWeek = d => { const t = new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); const n = t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-n); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t-y0)/864e5+1)/7); };
+const monday = d => addDays(d, -((d.getDay()+6)%7));
+const uid = () => Math.random().toString(36).slice(2,9);
+const initials = n => n.trim().split(/\s+/).filter(w=>/[A-Za-z]/.test(w[0]||'')).slice(0,2).map(w=>w[0].toUpperCase()).join('') || '?';
+const todayK = () => key(new Date());
+const BEFORE = {'0':'At time of event','10m':'10 minutes before','1h':'1 hour before','1d':'1 day before','1w':'1 week before'};
+const BEFORE_MS = {'0':0,'10m':6e5,'1h':36e5,'1d':864e5,'1w':6048e5};
+const REPEAT = {none:'Once',daily:'Every day',weekdays:'Weekdays'};
+const MOODS = ['Grateful','Calm','Joyful','Proud','Tired','Reflective'];
+const CATS = ['Work','Health','Family','Errands','Leisure','Learning'];
+const STORE = 'inkday.v1';
+
+/* ---------- state ---------- */
+const S = { view:'month', sel:todayK(), page:'cal', contactId:null, editing:null, formDate:null,
+            returnTo:null, openEd:null, confirmDel:false, q:'', entries:{}, contacts:[], sample:true, fired:{} };
+
+function seed(){
+  const T = new Date(), k = n => key(addDays(T,n));
+  S.entries = {
+    [k(0)]: {
+      todos:[
+        {id:uid(),text:'Send revised quote to Lakshmi at Arka Interiors',done:false,reminder:{time:'11:00',repeat:'none'},alert:null},
+        {id:uid(),text:'Book car service for Saturday',done:false,reminder:null,alert:{date:k(3),time:'09:00',before:'1d'}},
+        {id:uid(),text:'Call Amma after dinner',done:false,reminder:{time:'20:30',repeat:'daily'},alert:null},
+        {id:uid(),text:'Pay electricity bill',done:true,reminder:null,alert:null}],
+      activities:[
+        {id:uid(),time:'07:00',text:'Morning walk around the lake, 5.2 km',cat:'Health'},
+        {id:uid(),time:'09:30',text:'Stand-up with the design team',cat:'Work'},
+        {id:uid(),time:'13:00',text:'Lunch with Ravi',cat:'Family'},
+        {id:uid(),time:'18:15',text:'Guitar practice, worked on the barre chords',cat:'Leisure'}],
+      memories:[
+        {id:uid(),text:'Ravi told us his startup got funded. He teared up describing the first pitch, when only two people turned up.',mood:'Grateful',pinned:true},
+        {id:uid(),text:'First cold morning of the season. Fog sat over the lake until eight.',mood:'Calm',pinned:false}]
+    },
+    [k(-2)]: {
+      todos:[{id:uid(),text:'Return library books',done:true,reminder:null,alert:null},
+             {id:uid(),text:'Order birthday gift for Anu',done:true,reminder:null,alert:null}],
+      activities:[{id:uid(),time:'10:00',text:'Farmers market with Anu',cat:'Errands'},{id:uid(),time:'16:00',text:'Started reading a new novel',cat:'Leisure'}],
+      memories:[{id:uid(),text:'Anu bargained for ten minutes over a pumpkin and then paid full price anyway because she liked the seller.',mood:'Joyful',pinned:false}]
+    },
+    [k(-4)]: {
+      todos:[{id:uid(),text:'Site visit for home office renovation',done:true,reminder:null,alert:null}],
+      activities:[{id:uid(),time:'11:30',text:'Met Lakshmi from Arka Interiors at home',cat:'Errands'}],
+      memories:[]
+    },
+    [k(-6)]: {
+      todos:[{id:uid(),text:'Dental check-up',done:true,reminder:null,alert:null}],
+      activities:[{id:uid(),time:'08:45',text:'Check-up at Lakeside Dental',cat:'Health'}],
+      memories:[{id:uid(),text:'No cavities. Dr. Iyer says the night guard is working.',mood:'Proud',pinned:false}]
+    },
+    [k(2)]: {
+      todos:[{id:uid(),text:'Submit quarterly expense report',done:false,reminder:{time:'10:00',repeat:'none'},alert:{date:k(2),time:'17:00',before:'1h'}},
+             {id:uid(),text:'Pick up dry cleaning',done:false,reminder:null,alert:null}],
+      activities:[], memories:[]
+    },
+    [k(5)]: {
+      todos:[{id:uid(),text:'Anu’s birthday dinner, table booked for 8',done:false,reminder:{time:'18:00',repeat:'none'},alert:null}],
+      activities:[], memories:[]
+    }
+  };
+  S.contacts = [
+    {id:uid(),name:'Ravi Kumar',company:'Fernleaf Labs',role:'Co-founder',purpose:'Catch-up; possible freelance design work',phone:'+91 98450 21734',email:'ravi@fernleaf.example',address:'4th Cross, Indiranagar, Bengaluru',reference:'College friend',howMet:'Lunch',tags:'Friend, Work',notes:'Wants a brand refresh before the next round. Follow up with portfolio link.',linkedDate:k(0),followUp:k(7)},
+    {id:uid(),name:'Lakshmi Narayan',company:'Arka Interiors',role:'Interior designer',purpose:'Home office renovation quote',phone:'+91 99001 55620',email:'lakshmi@arka.example',address:'12 MG Road, Bengaluru',reference:'Ravi Kumar',howMet:'Site visit',tags:'Home, Vendor',notes:'Prefers WhatsApp. Quoted 6 weeks for carpentry. Asked for photos of the window wall.',linkedDate:k(-4),followUp:k(0)},
+    {id:uid(),name:'Dr. Meera Iyer',company:'Lakeside Dental',role:'Dentist',purpose:'Six-month check-up',phone:'+91 80 4123 9900',email:'',address:'Lakeside Clinic, 2nd Floor',reference:'',howMet:'Appointment',tags:'Health',notes:'Next check-up due in April.',linkedDate:k(-6),followUp:''}
+  ];
+  S.sample = true;
+}
+
+function load(){
+  try { const raw = localStorage.getItem(STORE); if(raw){ const d = JSON.parse(raw); S.entries = d.entries||{}; S.contacts = d.contacts||[]; S.sample = !!d.sample; return; } } catch(e){}
+  seed();
+}
+function save(){ try { localStorage.setItem(STORE, JSON.stringify({entries:S.entries,contacts:S.contacts,sample:S.sample})); } catch(e){} }
+const entry = k => S.entries[k] || (S.entries[k] = {todos:[],activities:[],memories:[]});
+const peek = k => S.entries[k] || {todos:[],activities:[],memories:[]};
+function alertsOn(k){ const out=[]; for(const [dk,e] of Object.entries(S.entries)) for(const t of e.todos) if(t.alert && t.alert.date===k) out.push({...t,from:dk}); return out; }
+function remindersOn(k){
+  const d = parse(k), out=[];
+  for(const [dk,e] of Object.entries(S.entries)) for(const t of e.todos){
+    if(!t.reminder) continue; const r=t.reminder.repeat;
+    if(dk===k || (dk<k && (r==='daily' || (r==='weekdays' && d.getDay()%6!==0)))) out.push({...t,from:dk});
+  }
+  return out;
+}
+
+/* ---------- sidebar ---------- */
+function renderSide(){
+  document.getElementById('side').innerHTML = `
+    <div class="brand"><b>Inkfold</b><span>Diary</span></div>
+    <button class="btn primary" data-act="new-contact">${ic('userplus')} Add contact</button>
+    <div class="side-h"><span class="label">Contacts · ${S.contacts.length}</span><button class="linkbtn" data-act="go-today">Today’s page</button></div>
+    <input class="search" id="contact-search" type="search" placeholder="Search name, company, purpose" value="${esc(S.q)}" aria-label="Search contacts">
+    <div class="clist" id="clist"></div>
+    <div class="side-foot">${S.sample ? `<span>Example entries and contacts are loaded so you can try every screen.</span><button class="linkbtn" data-act="clear-sample">Clear examples and start blank</button>` : `<span>Entries are saved in this browser only.</span>`}</div>`;
+  renderClist();
+}
+function renderClist(){
+  const q = S.q.trim().toLowerCase();
+  const list = S.contacts.filter(c => !q || [c.name,c.company,c.purpose,c.tags].join(' ').toLowerCase().includes(q))
+    .sort((a,b) => (b.linkedDate||'').localeCompare(a.linkedDate||'') || a.name.localeCompare(b.name));
+  const groups = {};
+  for(const c of list){ const g = c.linkedDate ? fmt(parse(c.linkedDate),{month:'long',year:'numeric'}) : 'No date'; (groups[g] ||= []).push(c); }
+  document.getElementById('clist').innerHTML = list.length ? Object.entries(groups).map(([g,cs]) => `
+    <div class="cgroup"><span class="label">${esc(g)}</span>
+      ${cs.map(c => `<button class="crow ${S.page==='contact'&&S.contactId===c.id?'on':''}" data-act="view-contact" data-id="${c.id}">
+        <span class="av">${esc(initials(c.name))}</span>
+        <span style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="sub">${c.linkedDate?'Added '+esc(short(c.linkedDate)):''}${c.company?' · '+esc(c.company):''}</div></span>
+      </button>`).join('')}
+    </div>`).join('') : `<p class="empty">${q ? 'No contacts match that search.' : 'No contacts yet. Use Add contact on any page; it links to the date you are on.'}</p>`;
+}
+
+/* ---------- main router ---------- */
+function topbar(inner){
+  return `<div class="top">
+    <button class="iconbtn menu-btn" data-act="open-nav" aria-label="Open contacts">${ic('menu')}</button>
+    ${inner}
+    <div class="grow"></div>
+    <button class="btn" data-act="new-contact">${ic('userplus')} Contact</button>
+  </div>`;
+}
+function render(){
+  const m = document.getElementById('main');
+  if(S.page==='cal') m.innerHTML = renderCal();
+  else if(S.page==='entry') m.innerHTML = renderEntry();
+  else if(S.page==='form') m.innerHTML = renderForm();
+  else if(S.page==='contact') m.innerHTML = renderContact();
+  renderClist();
+}
+function go(page, extra){ Object.assign(S,{page,openEd:null,confirmDel:false},extra||{}); document.getElementById('app').classList.remove('nav-open'); render(); window.scrollTo(0,0); }
+
+/* ---------- calendar views ---------- */
+function renderCal(){
+  const d = parse(S.sel);
+  let label;
+  if(S.view==='month') label = `${fmt(d,{month:'long'})} <em>${d.getFullYear()}</em>`;
+  else if(S.view==='week'){ const a=monday(d), b=addDays(a,6); label = `Week ${isoWeek(d)} <em>${fmt(a,{day:'numeric',month:'short'})} – ${fmt(b,{day:'numeric',month:'short'})}</em>`; }
+  else label = `${fmt(d,{weekday:'long'})} <em>${fmt(d,{day:'numeric',month:'short'})}</em>`;
+  const seg = ['day','week','month'].map(v => `<button data-act="view" data-v="${v}" aria-pressed="${S.view===v}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('');
+  return topbar(`
+    <div class="seg" role="group" aria-label="Calendar view">${seg}</div>
+    <div style="display:flex;gap:6px"><button class="iconbtn" data-act="nav" data-n="-1" aria-label="Previous">${ic('left')}</button><button class="iconbtn" data-act="nav" data-n="1" aria-label="Next">${ic('right')}</button></div>
+    <button class="btn" data-act="today">Today</button>`) +
+    `<h1 class="period" style="margin:-6px 0 18px">${label}</h1>` +
+    (S.view==='month' ? monthView(d) : S.view==='week' ? weekView(d) : dayView(d));
+}
+function monthView(d){
+  const first = new Date(d.getFullYear(),d.getMonth(),1), start = monday(first), tk = todayK();
+  let h = `<div class="month"><div class="dow wk" aria-hidden="true" style="text-align:center">Wk</div>` +
+    ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="dow">${x}</div>`).join('');
+  for(let w=0; w<6; w++){
+    const ws = addDays(start,w*7);
+    if(w===5 && ws.getMonth()!==d.getMonth()) break;
+    h += `<div class="wk mono">${isoWeek(ws)}</div>`;
+    for(let i=0;i<7;i++){
+      const c = addDays(ws,i), k = key(c), e = peek(k), al = alertsOn(k);
+      const open = e.todos.filter(t=>!t.done).length;
+      const snips = e.todos.slice(0,2).map(t=>`<span class="snip ${t.done?'done':''}">${esc(t.text)}</span>`).join('');
+      const marks = [
+        e.todos.length ? `<span class="pill" title="${open} open of ${e.todos.length} to-dos">${open}<span class="txt">/${e.todos.length} to-do</span></span>` : '',
+        al.length ? `<span class="pill rose" title="${al.length} calendar alert">${ic('cal')}<span class="txt">${al.length}</span></span>` : '',
+        e.memories.length ? `<span class="pill mark" title="${e.memories.length} memories">${ic('book')}<span class="txt">${e.memories.length}</span></span>` : ''
+      ].join('');
+      h += `<button class="cell ${c.getMonth()!==d.getMonth()?'out':''} ${k===tk?'today':''}" data-act="open" data-date="${k}" aria-label="Open diary page for ${esc(longD(k))}">
+        <span class="num">${c.getDate()}</span>${snips}<span class="marks">${marks}</span></button>`;
+    }
+  }
+  return h + `</div>`;
+}
+function weekView(d){
+  const a = monday(d), tk = todayK();
+  return `<div class="week">` + [...Array(7)].map((_,i)=>{
+    const c = addDays(a,i), k = key(c), e = peek(k), al = alertsOn(k);
+    const items = [
+      ...al.map(t=>`<div class="witem" style="color:var(--rose)"><span class="mono">${esc(t.alert.time)}</span><span>${ic('cal')} ${esc(t.text)}</span></div>`),
+      ...e.todos.map(t=>`<div class="witem ${t.done?'done':''}"><span class="mono">${t.reminder?esc(t.reminder.time):'·'}</span><span>${esc(t.text)}</span></div>`),
+      ...e.activities.map(x=>`<div class="witem"><span class="mono">${esc(x.time)}</span><span style="color:var(--muted)">${esc(x.text)}</span></div>`)
+    ].join('');
+    const mem = e.memories[0] ? `<div class="wmem">${esc(e.memories[0].text.length>90?e.memories[0].text.slice(0,88)+'…':e.memories[0].text)}</div>` : '';
+    return `<section class="wcol ${k===tk?'today':''}">
+      <button class="whead" data-act="open" data-date="${k}"><span class="label">${fmt(c,{weekday:'long'})}</span><span class="d">${c.getDate()} <span style="font-size:16px;color:var(--muted)">${fmt(c,{month:'short'})}</span></span></button>
+      <div class="wbody">${items || '<span class="empty">Nothing planned</span>'}${mem}</div></section>`;
+  }).join('') + `</div>`;
+}
+function dayView(d){
+  const k = key(d), e = peek(k), al = alertsOn(k), rem = remindersOn(k);
+  const rows = [
+    ...e.activities.map(x=>({t:x.time,dot:'',h:`${esc(x.text)} <span class="pill plain">${esc(x.cat)}</span>`})),
+    ...rem.map(t=>({t:t.reminder.time,dot:'mark',h:`${ic('bell')} ${esc(t.text)} <span class="pill mark">${REPEAT[t.reminder.repeat]}</span>`})),
+    ...al.map(t=>({t:t.alert.time,dot:'rose',h:`${esc(t.text)} <span class="pill rose">${ic('cal')} Calendar alert</span>`}))
+  ].sort((a,b)=>a.t.localeCompare(b.t));
+  const people = S.contacts.filter(c=>c.linkedDate===k);
+  return `<div class="dayv">
+    <section class="panel"><h2>Timeline</h2>
+      ${rows.length ? `<ul class="timeline">${rows.map(r=>`<li><span class="mono">${esc(r.t)}</span><span class="dot ${r.dot}"></span><span>${r.h}</span></li>`).join('')}</ul>` : '<p class="empty">No timed activities, reminders or alerts on this day.</p>'}
+    </section>
+    <section class="panel"><h2>${fmt(d,{day:'numeric',month:'long'})}</h2>
+      <div class="meta" style="color:var(--muted);font-size:13px">Day ${dayOfYear(d)} of ${daysInYear(d.getFullYear())} · Week ${isoWeek(d)}</div>
+      <div class="kv">
+        <div><span>To-dos open</span><b>${e.todos.filter(t=>!t.done).length} of ${e.todos.length}</b></div>
+        <div><span>Activities logged</span><b>${e.activities.length}</b></div>
+        <div><span>Memories</span><b>${e.memories.length}</b></div>
+        <div><span>Contacts added</span><b>${people.length}</b></div>
+      </div>
+      ${e.memories[0] ? `<p class="wmem" style="margin:16px 0 0">${esc(e.memories[0].text)}</p>` : ''}
+      <button class="btn primary" style="margin-top:18px;width:100%;justify-content:center" data-act="open" data-date="${k}">${ic('book')} Open diary page</button>
+    </section></div>`;
+}
+
+/* ---------- diary entry page ---------- */
+function renderEntry(){
+  const k = S.sel, d = parse(k), e = peek(k), people = S.contacts.filter(c=>c.linkedDate===k), incoming = alertsOn(k).filter(t=>t.from!==k);
+  const open = e.todos.filter(t=>!t.done).length;
+  return topbar(`<button class="btn ghost" data-act="back-cal">${ic('left')} Calendar</button>`) + `
+  <header class="entry-h">
+    <div><div class="wd">${fmt(d,{weekday:'long'})}</div><div class="dt">${longD(k)}</div>
+      <div class="meta">Day ${dayOfYear(d)} of ${daysInYear(d.getFullYear())} · Week ${isoWeek(d)}${k===todayK()?' · Today':''}</div></div>
+    <div style="display:flex;gap:6px"><button class="iconbtn" data-act="day" data-n="-1" aria-label="Previous day">${ic('left')}</button><button class="iconbtn" data-act="day" data-n="1" aria-label="Next day">${ic('right')}</button></div>
+  </header>
+  <div class="entry-grid">
+    <section class="panel">
+      <div class="sec-h"><h2>To-do list</h2><span class="count">${open} open · ${e.todos.length-open} done</span></div>
+      ${e.todos.length ? `<ul class="todos">${e.todos.map(todoRow).join('')}</ul>` : '<p class="empty">Nothing on the list yet.</p>'}
+      ${incoming.length ? `<div style="margin-top:12px;display:flex;flex-direction:column;gap:6px">${incoming.map(t=>`<span class="pill rose" style="white-space:normal">${ic('cal')} Alert ${esc(t.alert.time)}: ${esc(t.text)} (from ${esc(short(t.from))})</span>`).join('')}</div>` : ''}
+      <form class="addrow" data-form="todo"><input type="text" id="new-todo" placeholder="Add a to-do and press Enter" aria-label="New to-do" required><button class="btn primary">${ic('plus')} Add</button></form>
+    </section>
+    <section class="panel">
+      <div class="sec-h"><h2>Daily activities</h2><span class="count">${e.activities.length} logged</span></div>
+      ${e.activities.length ? `<ul class="acts-list">${[...e.activities].sort((a,b)=>a.time.localeCompare(b.time)).map(a=>`
+        <li><span class="mono">${esc(a.time)}</span><span>${esc(a.text)}<br><span class="pill plain" style="margin-top:4px">${esc(a.cat)}</span></span>
+        <button class="iconbtn flat" data-act="del-act" data-id="${a.id}" aria-label="Delete activity">${ic('x')}</button></li>`).join('')}</ul>` : '<p class="empty">What did you do today? Log it with a time.</p>'}
+      <form class="addrow" data-form="act">
+        <input type="time" id="new-act-time" aria-label="Time" value="${pad(new Date().getHours())}:${pad(new Date().getMinutes())}" required>
+        <select id="new-act-cat" aria-label="Category">${CATS.map(c=>`<option>${c}</option>`).join('')}</select>
+        <input type="text" id="new-act-text" placeholder="Activity" aria-label="Activity" required>
+        <button class="btn">${ic('plus')} Log</button>
+      </form>
+    </section>
+    <section class="panel full">
+      <div class="sec-h"><h2>Memories to remember</h2><span class="count">${e.memories.length} noted</span></div>
+      <form class="mem-new" data-form="mem">
+        <textarea id="new-mem" class="ruled" placeholder="Write down a moment from today you want to keep…" aria-label="New memory" required></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+          <div class="moods" role="radiogroup" aria-label="Mood">${MOODS.map((m,i)=>`<label><input type="radio" name="mood" id="mood-${i}" value="${m}" ${i===0?'checked':''}><span>${m}</span></label>`).join('')}</div>
+          <button class="btn primary">Save memory</button>
+        </div>
+      </form>
+      ${e.memories.length ? `<div class="mems" style="margin-top:16px">${[...e.memories].sort((a,b)=>b.pinned-a.pinned).map(m=>`
+        <article class="mem ${m.pinned?'pinned':''}"><p>${esc(m.text)}</p>
+          <div class="foot"><span class="pill mark">${esc(m.mood)}</span><span>
+            <button class="iconbtn flat ${m.pinned?'set-mark':''}" data-act="pin-mem" data-id="${m.id}" aria-pressed="${m.pinned}" aria-label="${m.pinned?'Unpin':'Pin'} memory">${ic('pin')}</button>
+            <button class="iconbtn flat" data-act="del-mem" data-id="${m.id}" aria-label="Delete memory">${ic('trash')}</button></span></div>
+        </article>`).join('')}</div>` : ''}
+    </section>
+    <section class="panel full">
+      <div class="sec-h"><h2>People added this day</h2><span class="count">${people.length} linked to ${esc(short(k))}</span></div>
+      <div class="people">
+        ${people.map(c=>`<button class="pcard" data-act="view-contact" data-id="${c.id}"><span class="av">${esc(initials(c.name))}</span><span style="min-width:0"><b>${esc(c.name)}</b><div class="sub">${esc([c.company,c.purpose].filter(Boolean).join(' · '))}</div></span></button>`).join('')}
+        <button class="pcard add" data-act="new-contact"><span class="av">${ic('plus')}</span><span>Add contact to this day</span></button>
+      </div>
+    </section>
+  </div>`;
+}
+function todoRow(t){
+  const ed = S.openEd && S.openEd.id===t.id ? S.openEd.kind : null;
+  const chips = [
+    t.reminder ? `<span class="pill mark">${ic('bell')} ${esc(t.reminder.time)} · ${REPEAT[t.reminder.repeat]}</span>` : '',
+    t.alert ? `<span class="pill rose">${ic('cal')} ${esc(short(t.alert.date))}, ${esc(t.alert.time)} · ${BEFORE[t.alert.before].toLowerCase()}</span>` : ''
+  ].join('');
+  let editor = '';
+  if(ed==='rem') editor = `<form class="editor" data-form="rem" data-id="${t.id}">
+      <span class="ttl">${ic('bell')} Reminder</span>
+      <label class="fld">Time<input type="time" id="rem-time-${t.id}" value="${esc(t.reminder?.time||'09:00')}" required></label>
+      <label class="fld">Repeat<select id="rem-rep-${t.id}">${Object.entries(REPEAT).map(([v,l])=>`<option value="${v}" ${t.reminder?.repeat===v?'selected':''}>${l}</option>`).join('')}</select></label>
+      <button class="btn primary sm">Set reminder</button>
+      ${t.reminder?`<button type="button" class="btn sm danger" data-act="clear-rem" data-id="${t.id}">Remove</button>`:''}
+      <button type="button" class="btn sm ghost" data-act="close-ed">Cancel</button></form>`;
+  if(ed==='alert') editor = `<form class="editor" data-form="alert" data-id="${t.id}">
+      <span class="ttl">${ic('cal')} Calendar alert <span style="font-weight:400;color:var(--muted)">appears on the chosen date in every calendar view</span></span>
+      <label class="fld">Date<input type="date" id="al-date-${t.id}" value="${esc(t.alert?.date||S.sel)}" required></label>
+      <label class="fld">Time<input type="time" id="al-time-${t.id}" value="${esc(t.alert?.time||'09:00')}" required></label>
+      <label class="fld">Alert me<select id="al-before-${t.id}">${Object.entries(BEFORE).map(([v,l])=>`<option value="${v}" ${(t.alert?.before||'10m')===v?'selected':''}>${l}</option>`).join('')}</select></label>
+      <button class="btn primary sm">Add to calendar</button>
+      ${t.alert?`<button type="button" class="btn sm danger" data-act="clear-alert" data-id="${t.id}">Remove</button>`:''}
+      <button type="button" class="btn sm ghost" data-act="close-ed">Cancel</button></form>`;
+  return `<li class="todo ${t.done?'done':''}"><div class="todo-row">
+      <input type="checkbox" id="chk-${t.id}" data-act="toggle" data-id="${t.id}" ${t.done?'checked':''} aria-label="Mark done">
+      <div style="min-width:0"><label class="txt" for="chk-${t.id}">${esc(t.text)}</label>${chips?`<div class="chips">${chips}</div>`:''}</div>
+      <div class="acts">
+        <button class="iconbtn flat ${t.reminder?'set-mark':''}" data-act="ed" data-kind="rem" data-id="${t.id}" aria-label="Set reminder" title="Reminder">${ic('bell')}</button>
+        <button class="iconbtn flat ${t.alert?'set-rose':''}" data-act="ed" data-kind="alert" data-id="${t.id}" aria-label="Add calendar alert" title="Calendar alert">${ic('cal')}</button>
+        <button class="iconbtn flat" data-act="del-todo" data-id="${t.id}" aria-label="Delete to-do" title="Delete">${ic('trash')}</button>
+      </div></div>${editor}</li>`;
+}
+
+/* ---------- contact form ---------- */
+const FIELDS = [
+  ['sec','Who'],
+  ['name','Full name',1,'text'],['company','Company / organisation',0,'text'],
+  ['role','Role or title',0,'text'],['tags','Tags',0,'text','Friend, Vendor, Health'],
+  ['sec','Why you met'],
+  ['purpose','Purpose',1,'text','e.g. Renovation quote, job referral'],['howMet','How you met',0,'select'],
+  ['reference','Reference / referred by',0,'text','Who introduced you'],['followUp','Follow-up date',0,'date'],
+  ['sec','How to reach them'],
+  ['phone','Phone',0,'tel'],['email','Email',0,'email'],
+  ['address','Address',0,'textarea'],
+  ['sec','Notes'],
+  ['notes','Notes',0,'textarea','Anything worth remembering about this person']
+];
+const HOWMET = ['','Meeting','Lunch','Call','Event','Site visit','Appointment','Introduced','Online'];
+function renderForm(){
+  const c = S.editing ? S.contacts.find(x=>x.id===S.editing) : null, v = c || {};
+  const ld = c ? c.linkedDate : S.formDate;
+  const from = S.returnTo?.page==='entry' ? 'this diary page' : S.returnTo?.page==='contact' ? 'a contact' : 'the calendar';
+  return topbar(`<button class="btn ghost" data-act="cancel-form">${ic('left')} Back</button>`) + `
+  <div class="form-wrap">
+    <h1 class="period" style="margin-bottom:6px">${c?'Edit contact':'New contact'}</h1>
+    <p style="color:var(--muted);margin:0 0 18px">${c?'Changes save to this contact everywhere it appears.':`Opened from ${from}. The contact is linked to the date below and shows on that day’s diary page.`}</p>
+    <form data-form="contact" class="panel" novalidate>
+      <div class="link-banner">
+        <label class="fld">${ic('cal')} Linked to date <input type="date" id="cf-linkedDate" value="${esc(ld)}" required></label>
+        <span style="font-size:13px;color:var(--muted)">Defaults to the day you added them from</span>
+      </div>
+      <div class="form-grid">
+      ${FIELDS.map(f=>{
+        if(f[0]==='sec') return `<div class="form-sec label">${f[1]}</div>`;
+        const [id,label,req,type,ph] = f, val = esc(v[id]||''), full = type==='textarea' ? 'full' : '';
+        let input;
+        if(type==='textarea') input = `<textarea id="cf-${id}" rows="${id==='notes'?4:2}" placeholder="${esc(ph||'')}">${val}</textarea>`;
+        else if(type==='select') input = `<select id="cf-${id}">${HOWMET.map(o=>`<option value="${o}" ${v[id]===o?'selected':''}>${o||'Choose…'}</option>`).join('')}</select>`;
+        else input = `<input type="${type}" id="cf-${id}" value="${val}" placeholder="${esc(ph||'')}" ${req?'required':''}>`;
+        return `<label class="fld ${full}">${label}${req?' <span class="req">*</span>':''}${input}</label>`;
+      }).join('')}
+      </div>
+      <p class="err" id="cf-err" hidden></p>
+      <div class="form-acts"><button type="button" class="btn ghost" data-act="cancel-form">Cancel</button><button class="btn primary">${ic('userplus')} ${c?'Save changes':'Save contact'}</button></div>
+    </form>
+  </div>`;
+}
+function renderContact(){
+  const c = S.contacts.find(x=>x.id===S.contactId);
+  if(!c) return topbar('') + '<p class="empty">This contact was deleted.</p>';
+  const rows = [['Company',c.company],['Role',c.role],['Purpose',c.purpose],['How you met',c.howMet],['Reference',c.reference],['Phone',c.phone],['Email',c.email],['Address',c.address],['Tags',c.tags],['Notes',c.notes]].filter(r=>r[1]);
+  return topbar(`<button class="btn ghost" data-act="back-cal">${ic('left')} Calendar</button>`) + `
+  <div class="form-wrap"><section class="panel">
+    <div class="detail-h"><span class="av">${esc(initials(c.name))}</span>
+      <div style="flex:1;min-width:0"><h1>${esc(c.name)}</h1><div style="color:var(--muted);margin-top:4px">${esc([c.role,c.company].filter(Boolean).join(', '))}</div></div>
+      <div style="display:flex;gap:8px"><button class="btn" data-act="edit-contact" data-id="${c.id}">${ic('edit')} Edit</button><button class="btn danger" data-act="ask-del">${ic('trash')} Delete</button></div>
+    </div>
+    ${S.confirmDel?`<div class="confirm"><span>Delete ${esc(c.name)}? This removes them from the contact list and from ${esc(short(c.linkedDate))}.</span><button class="btn sm danger" data-act="del-contact" data-id="${c.id}">Delete contact</button><button class="btn sm ghost" data-act="no-del">Keep</button></div>`:''}
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:18px">
+      ${c.linkedDate?`<button class="btn sm" data-act="open" data-date="${c.linkedDate}">${ic('book')} Added on ${esc(longD(c.linkedDate))}</button>`:''}
+      ${c.followUp?`<button class="btn sm" data-act="open" data-date="${c.followUp}" style="color:var(--mark)">${ic('bell')} Follow up ${esc(short(c.followUp))}</button>`:''}
+    </div>
+    <dl class="dl">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+  </section></div>`;
+}
+
+/* ---------- events ---------- */
+const findTodo = id => { for(const e of Object.values(S.entries)){ const t = e.todos.find(x=>x.id===id); if(t) return t; } };
+function toast(msg, cls=''){ const el = document.createElement('div'); el.className = 'toast '+cls; el.innerHTML = msg; document.getElementById('toasts').appendChild(el); setTimeout(()=>el.remove(), cls?9000:3200); }
+function commit(){ save(); render(); }
+
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('[data-act]'); if(!a) return;
+  const act = a.dataset.act, id = a.dataset.id;
+  switch(act){
+    case 'view': S.view = a.dataset.v; render(); break;
+    case 'nav': { const n = +a.dataset.n, d = parse(S.sel);
+      if(S.view==='month'){ d.setDate(1); d.setMonth(d.getMonth()+n); S.sel = key(d); }
+      else S.sel = key(addDays(d, S.view==='week'?7*n:n)); render(); break; }
+    case 'today': S.sel = todayK(); render(); break;
+    case 'go-today': go('entry',{sel:todayK()}); break;
+    case 'open': go('entry',{sel:a.dataset.date}); break;
+    case 'day': S.sel = key(addDays(parse(S.sel), +a.dataset.n)); S.openEd=null; render(); break;
+    case 'back-cal': go('cal'); break;
+    case 'open-nav': document.getElementById('app').classList.add('nav-open'); break;
+    case 'close-nav': document.getElementById('app').classList.remove('nav-open'); break;
+    case 'new-contact': {
+      const ret = {page:S.page, sel:S.sel, contactId:S.contactId};
+      const fd = S.page==='contact' ? todayK() : S.sel;
+      go('form',{editing:null, formDate:fd, returnTo: S.page==='form' ? S.returnTo : ret}); setTimeout(()=>document.getElementById('cf-name')?.focus(),0); break; }
+    case 'edit-contact': go('form',{editing:id, returnTo:{page:'contact',sel:S.sel,contactId:id}}); break;
+    case 'cancel-form': { const r = S.returnTo || {page:'cal'}; go(r.page,{sel:r.sel||S.sel, contactId:r.contactId}); break; }
+    case 'view-contact': go('contact',{contactId:id}); break;
+    case 'ask-del': S.confirmDel = true; render(); break;
+    case 'no-del': S.confirmDel = false; render(); break;
+    case 'del-contact': { const c = S.contacts.find(x=>x.id===id); S.contacts = S.contacts.filter(x=>x.id!==id); save(); toast(`Deleted ${esc(c?.name)}`); go('cal'); renderSide(); break; }
+    case 'ed': S.openEd = (S.openEd && S.openEd.id===id && S.openEd.kind===a.dataset.kind) ? null : {id,kind:a.dataset.kind}; render();
+      setTimeout(()=>document.querySelector('.editor input')?.focus(),0); break;
+    case 'close-ed': S.openEd = null; render(); break;
+    case 'clear-rem': findTodo(id).reminder = null; S.openEd=null; commit(); toast('Reminder removed'); break;
+    case 'clear-alert': findTodo(id).alert = null; S.openEd=null; commit(); toast('Calendar alert removed'); break;
+    case 'del-todo': { const e = entry(S.sel); e.todos = e.todos.filter(t=>t.id!==id); commit(); break; }
+    case 'del-act': { const e = entry(S.sel); e.activities = e.activities.filter(t=>t.id!==id); commit(); break; }
+    case 'del-mem': { const e = entry(S.sel); e.memories = e.memories.filter(t=>t.id!==id); commit(); break; }
+    case 'pin-mem': { const m = entry(S.sel).memories.find(x=>x.id===id); m.pinned = !m.pinned; commit(); break; }
+    case 'clear-sample': S.entries = {}; S.contacts = []; S.sample = false; save(); renderSide(); go('cal'); toast('Examples cleared. Your diary is blank.'); break;
+  }
+});
+document.addEventListener('change', ev => {
+  const a = ev.target; if(a.dataset.act==='toggle'){ findTodo(a.dataset.id).done = a.checked; commit(); }
+});
+document.addEventListener('input', ev => { if(ev.target.id==='contact-search'){ S.q = ev.target.value; renderClist(); } });
+document.addEventListener('submit', ev => {
+  const f = ev.target, kind = f.dataset.form; if(!kind) return; ev.preventDefault();
+  const val = id => (document.getElementById(id)?.value || '').trim();
+  if(kind==='todo'){ const t = val('new-todo'); if(!t) return; entry(S.sel).todos.push({id:uid(),text:t,done:false,reminder:null,alert:null}); commit(); document.getElementById('new-todo').focus(); }
+  if(kind==='act'){ const t = val('new-act-text'), tm = val('new-act-time'); if(!t||!tm) return; entry(S.sel).activities.push({id:uid(),time:tm,text:t,cat:val('new-act-cat')}); commit(); document.getElementById('new-act-text').focus(); }
+  if(kind==='mem'){ const t = val('new-mem'); if(!t) return; const mood = f.querySelector('input[name=mood]:checked')?.value || MOODS[0]; entry(S.sel).memories.unshift({id:uid(),text:t,mood,pinned:false}); commit(); toast('Memory saved'); }
+  if(kind==='rem'){ const id = f.dataset.id; findTodo(id).reminder = {time:val('rem-time-'+id), repeat:val('rem-rep-'+id)}; S.openEd=null; commit(); toast(`Reminder set for ${esc(val('rem-time-'+id))}`); }
+  if(kind==='alert'){ const id = f.dataset.id, date = val('al-date-'+id); if(!date) return; findTodo(id).alert = {date, time:val('al-time-'+id), before:val('al-before-'+id)}; S.openEd=null; commit(); toast(`Calendar alert added on ${esc(short(date))}`); }
+  if(kind==='contact'){
+    const data = {}; for(const fl of FIELDS) if(fl[0]!=='sec') data[fl[0]] = val('cf-'+fl[0]);
+    data.linkedDate = val('cf-linkedDate');
+    const err = document.getElementById('cf-err');
+    const missing = [!data.name&&'name', !data.purpose&&'purpose', !data.linkedDate&&'linked date'].filter(Boolean);
+    if(missing.length){ err.textContent = `Add a ${missing.join(' and ')} to save this contact.`; err.hidden = false; document.getElementById('cf-'+(data.name?(data.purpose?'linkedDate':'purpose'):'name')).focus(); return; }
+    let c;
+    if(S.editing){ c = S.contacts.find(x=>x.id===S.editing); Object.assign(c,data); }
+    else { c = {id:uid(),...data}; S.contacts.push(c); }
+    save(); renderSide();
+    toast(`${esc(c.name)} saved and linked to ${esc(short(c.linkedDate))}`);
+    go('contact',{contactId:c.id, editing:null});
+  }
+});
+document.addEventListener('keydown', ev => { if(ev.key==='Escape'){ document.getElementById('app').classList.remove('nav-open'); if(S.openEd){ S.openEd=null; render(); } } });
+
+/* in-page reminders while the diary is open */
+function tick(){
+  const now = new Date(), k = key(now), hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  for(const t of remindersOn(k)) if(!t.done && t.reminder.time===hm){ const f = `r${t.id}${k}${hm}`; if(!S.fired[f]){ S.fired[f]=1; toast(`${ic('bell')}<span><b>Reminder</b><br>${esc(t.text)}</span>`,'alert'); } }
+  for(const e of Object.values(S.entries)) for(const t of e.todos){
+    if(!t.alert || t.done) continue;
+    const at = parse(t.alert.date); const [h,m] = t.alert.time.split(':').map(Number); at.setHours(h,m);
+    const trig = new Date(at - BEFORE_MS[t.alert.before]);
+    if(key(trig)===k && `${pad(trig.getHours())}:${pad(trig.getMinutes())}`===hm){ const f = `a${t.id}${hm}${k}`; if(!S.fired[f]){ S.fired[f]=1; toast(`${ic('cal')}<span><b>Calendar alert</b> · ${esc(short(t.alert.date))} ${esc(t.alert.time)}<br>${esc(t.text)}</span>`,'alert'); } }
+  }
+}
+
+load(); renderSide(); render(); setInterval(tick, 20000); tick();
+})();
+</script>

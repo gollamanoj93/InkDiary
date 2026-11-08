@@ -1,0 +1,26 @@
+<app-top-bar>
+  <div class="seg" role="group" aria-label="Calendar view">
+    @for (v of views; track v) {
+      <button type="button" [attr.aria-pressed]="activeView() === v" (click)="setView(v)">{{ v | titlecase }}</button>
+    }
+  </div>
+  <div class="stepper">
+    <button class="iconbtn" type="button" aria-label="Previous" (click)="step(-1)"><app-icon name="chevronLeft" /></button>
+    <button class="iconbtn" type="button" aria-label="Next" (click)="step(1)"><app-icon name="chevronRight" /></button>
+  </div>
+  <button class="btn" type="button" (click)="goToday()">Today</button>
+</app-top-bar>
+
+<h1 class="period">{{ heading().main }} <em>{{ heading().sub }}</em></h1>
+
+@switch (activeView()) {
+  @case ('month') {
+    <app-month-view [date]="selected()" />
+  }
+  @case ('week') {
+    <app-week-view [date]="selected()" />
+  }
+  @case ('day') {
+    <app-day-view [date]="selected()" />
+  }
+}
