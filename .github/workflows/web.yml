@@ -1,0 +1,37 @@
+# Inkfold website: build on every push and pull request; on main, upload to Azure Static Web Apps.
+#
+# Repository secret: AZURE_STATIC_WEB_APPS_API_TOKEN  (az staticwebapp secrets list ..., see docs/deploy-azure.md)
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'public/**', 'angular.json', 'package.json', 'package-lock.json', 'tsconfig*.json', '.github/workflows/web.yml']
+  pull_request:
+    paths: ['src/**', 'public/**', 'angular.json', 'package.json', 'package-lock.json', 'tsconfig*.json', '.github/workflows/web.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Production build
+        run: npx ng build
+      - name: Deploy to Static Web Apps
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: dist/inkday-diary/browser
+          skip_app_build: true
+          skip_api_build: true

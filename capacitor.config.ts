@@ -4,14 +4,19 @@ import type { CapacitorConfig } from '@capacitor/cli';
  * The iOS and Android apps. They load the Angular build from `webDir`.
  * Build and copy with: npm run cap:android  (or cap:ios on a Mac).
  */
+/** Store builds: set by `npm run cap:android:release`, or INKDAY_RELEASE=true. */
+const isRelease =
+  process.env['INKDAY_RELEASE'] === 'true' || (process.env['npm_lifecycle_event'] ?? '').includes('release');
+
 const config: CapacitorConfig = {
   appId: 'com.inkfold.app',
   appName: 'Inkfold',
   webDir: 'dist/inkday-diary/browser',
   android: {
     // Development builds talk to the API on your PC over plain HTTP (http://10.0.2.2:8080 from the
-    // emulator) while the app itself is served from https://localhost. Release builds must use HTTPS.
-    allowMixedContent: process.env['INKDAY_RELEASE'] !== 'true',
+    // emulator) while the app itself is served from https://localhost. Release builds must use HTTPS:
+    // `npm run cap:android:release` (or INKDAY_RELEASE=true) switches plain HTTP off.
+    allowMixedContent: !isRelease,
   },
   plugins: {
     SystemBars: {

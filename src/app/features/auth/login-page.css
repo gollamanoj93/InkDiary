@@ -50,3 +50,5 @@ form { display: flex; flex-direction: column; gap: 14px; }
 @media (max-width: 640px) {
   .card { padding: 20px; }
 }
+
+.forgot { align-self: flex-end; margin-top: -8px; font-size: 13px; font-weight: 600; color: var(--accent); }

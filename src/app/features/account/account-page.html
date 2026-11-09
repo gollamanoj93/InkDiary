@@ -1,0 +1,88 @@
+<app-top-bar>
+  <a class="btn ghost" routerLink="/calendar"><app-icon name="chevronLeft" /> Calendar</a>
+</app-top-bar>
+
+<section class="panel wrap">
+  @if (session.user(); as user) {
+    <header class="head">
+      <span class="av big">{{ user.displayName.charAt(0) }}</span>
+      <div class="title">
+        <h1>Your account</h1>
+        <p>{{ user.displayName }} · {{ user.email }}</p>
+      </div>
+    </header>
+
+    <div class="rows">
+      <section class="row">
+        <div>
+          <h2>Email address</h2>
+          @if (user.emailVerified) {
+            <p class="ok"><app-icon name="check" /> Confirmed. Password reset links go to {{ user.email }}.</p>
+          } @else {
+            <p>Not confirmed yet. Open the link we emailed you, so you can reset your password if you forget it.</p>
+          }
+        </div>
+        @if (!user.emailVerified) {
+          <button class="btn" type="button" (click)="resendConfirmation()" [disabled]="!!busy()">Send the link again</button>
+        }
+      </section>
+
+      <section class="row">
+        <div>
+          <h2>Password</h2>
+          <p>We’ll email you a link to choose a new password. Changing it signs you out on your other devices.</p>
+        </div>
+        <button class="btn" type="button" (click)="sendPasswordLink()" [disabled]="!!busy()">Email me a link</button>
+      </section>
+
+      <section class="row">
+        <div>
+          <h2>Export my data</h2>
+          <p>A ZIP file with all your entries, contacts and document details, plus every scanned document.</p>
+        </div>
+        <button class="btn" type="button" (click)="exportData()" [disabled]="!!busy()">
+          <app-icon name="download" /> {{ busy() === 'Preparing your export…' ? busy() : 'Download (.zip)' }}
+        </button>
+      </section>
+
+      <section class="row danger-zone">
+        <div>
+          <h2>Delete my account</h2>
+          <p>
+            Permanently deletes your account and everything in it: entries, contacts, scanned documents and share
+            links. This can’t be undone. Export your data first if you want to keep a copy.
+          </p>
+        </div>
+        @if (!confirmingDelete()) {
+          <button class="btn danger" type="button" (click)="confirmingDelete.set(true)"><app-icon name="trash" /> Delete account</button>
+        }
+      </section>
+
+      @if (confirmingDelete()) {
+        <form class="confirm" (ngSubmit)="deleteAccount()" role="alert">
+          <label class="fld">
+            Enter your password to delete {{ user.email }} for good
+            <input id="delete-password" type="password" name="password" [(ngModel)]="password" autocomplete="current-password" />
+          </label>
+          @if (deleteError()) {
+            <p class="err">{{ deleteError() }}</p>
+          }
+          <div class="actions">
+            <button class="btn primary danger-fill" type="submit" [disabled]="!!busy()">
+              {{ busy() === 'Deleting…' ? busy() : 'Delete everything permanently' }}
+            </button>
+            <button class="btn ghost" type="button" (click)="cancelDelete()" [disabled]="!!busy()">Keep my account</button>
+          </div>
+        </form>
+      }
+    </div>
+  } @else {
+    <header class="head">
+      <div class="title">
+        <h1>No account</h1>
+        <p>You’re using Inkfold without an account. Everything is saved on this device only.</p>
+      </div>
+    </header>
+    <button class="btn primary" type="button" (click)="shell.signIn()">Sign in or create an account</button>
+  }
+</section>

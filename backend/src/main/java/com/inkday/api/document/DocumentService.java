@@ -143,6 +143,17 @@ public class DocumentService {
 		afterCommit(() -> this.storage.delete(owner, id));
 	}
 
+	/** Removes every file of an account once its deletion is committed. */
+	public void deleteAllFilesAfterCommit(UUID owner) {
+		afterCommit(() -> this.storage.deleteAll(owner));
+	}
+
+	/** Ids of all the owner's documents, oldest first (read their files one by one with {@link #file}). */
+	@Transactional(readOnly = true)
+	public List<UUID> documentIds(UUID owner) {
+		return this.documents.findByOwnerIdOrderByCreatedAtAsc(owner).stream().map(ScannedDocument::getId).toList();
+	}
+
 	// --- Share links ---
 
 	@Transactional(readOnly = true)

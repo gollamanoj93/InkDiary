@@ -66,6 +66,23 @@ export class Session {
     await this.router.navigate(['/calendar']);
   }
 
+  /**
+   * Deletes the account and everything in it (needs the password), then carries on with the diary
+   * on this device.
+   */
+  async deleteAccount(password: string): Promise<void> {
+    await firstValueFrom(this.api.deleteAccount(password));
+    await this.useDevice();
+    this.toasts.show('Your account and everything in it were deleted.', { icon: 'check' });
+    await this.router.navigate(['/calendar']);
+  }
+
+  /** Reloads the signed-in account, e.g. after its email address was confirmed. */
+  async reloadUser(): Promise<void> {
+    if (!this.user()) return;
+    this.user.set(await firstValueFrom(this.api.me()));
+  }
+
   /** Called when the API answers 401: the session expired or was ended elsewhere. */
   async expired(): Promise<void> {
     if (!this.user()) return;

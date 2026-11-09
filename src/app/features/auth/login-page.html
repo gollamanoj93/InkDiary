@@ -56,6 +56,9 @@
           <span class="hint">At least 12 characters. A short phrase works well.</span>
         }
       </label>
+      @if (mode() === 'signin') {
+        <a class="forgot" routerLink="/forgot-password">Forgot your password?</a>
+      }
 
       @if (error()) {
         <p class="err" role="alert">{{ error() }}</p>

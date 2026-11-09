@@ -97,12 +97,15 @@
   }
   @if (session.user(); as user) {
     <div class="me">
-      <span class="who">
+      <a class="who" routerLink="/account" title="Your account">
         <span class="nm">{{ user.displayName }}</span>
         <span class="sub">{{ user.email }}</span>
-      </span>
+      </a>
       <button class="btn sm" type="button" (click)="session.signOut()">Sign out</button>
     </div>
+    @if (!user.emailVerified) {
+      <a class="linkbtn" routerLink="/account">Confirm your email address</a>
+    }
   } @else {
     <div class="device">
       <span>You’re using Inkfold without an account. Everything is saved in this browser only.</span>

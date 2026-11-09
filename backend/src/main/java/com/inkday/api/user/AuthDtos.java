@@ -35,10 +35,35 @@ public final class AuthDtos {
 		}
 	}
 
-	public record UserResponse(UUID id, String email, String displayName, boolean sampleData) {
+	public record UserResponse(UUID id, String email, String displayName, boolean sampleData, boolean emailVerified) {
 
 		static UserResponse from(AppUser user) {
-			return new UserResponse(user.getId(), user.getEmail(), user.getDisplayName(), user.hasSampleData());
+			return new UserResponse(user.getId(), user.getEmail(), user.getDisplayName(), user.hasSampleData(),
+					user.isEmailVerified());
+		}
+	}
+
+	public record PasswordResetRequest(@NotBlank @Email @Size(max = 254) String email) {
+	}
+
+	public record PasswordResetConfirm(
+			@NotBlank @Size(max = 64) String token,
+			@NotBlank @Size(min = 12, max = 72, message = "must be between 12 and 72 characters") String newPassword) {
+
+		@Override
+		public String toString() {
+			return "PasswordResetConfirm[]";
+		}
+	}
+
+	public record VerifyEmailRequest(@NotBlank @Size(max = 64) String token) {
+	}
+
+	public record DeleteAccountRequest(@NotBlank @Size(max = 72) String password) {
+
+		@Override
+		public String toString() {
+			return "DeleteAccountRequest[]";
 		}
 	}
 

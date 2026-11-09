@@ -1,0 +1,40 @@
+.wrap { max-width: 760px; display: flex; flex-direction: column; gap: 18px; }
+
+.head { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.av.big { width: 64px; height: 64px; font-size: 22px; text-transform: uppercase; }
+.title { flex: 1; min-width: 0; }
+.title h1 { font-family: var(--f-display); font-weight: 400; font-size: 44px; line-height: 1; }
+.title p { margin: 4px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+
+.rows { display: flex; flex-direction: column; }
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+}
+.row > div { flex: 1 1 320px; min-width: 0; }
+.row h2 { font-size: 15px; font-weight: 700; margin: 0; }
+.row p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.row .ok { color: var(--ink); display: flex; gap: 6px; align-items: center; }
+.danger-zone h2 { color: var(--rose); }
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--rose-soft);
+}
+.confirm .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.err { margin: 0; color: var(--rose); font-size: 13.5px; }
+.danger-fill { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+@media (max-width: 640px) {
+  .title h1 { font-size: 34px; }
+  .row .btn { width: 100%; justify-content: center; }
+}

@@ -65,6 +65,40 @@ export class AuthApi {
     return this.http.delete<UserDto>(`${this.base}/account/data`);
   }
 
+  /** Emails a reset link if the address has an account (the answer is the same either way). */
+  requestPasswordReset(email: string): Observable<void> {
+    return this.http.post<void>(`${this.base}/auth/password-reset`, { email });
+  }
+
+  /** Sets a new password from an emailed link. Signs the account out everywhere. */
+  resetPassword(token: string, newPassword: string): Observable<void> {
+    return this.http.post<void>(`${this.base}/auth/password-reset/confirm`, { token, newPassword });
+  }
+
+  /** Confirms the email address from the emailed link. */
+  verifyEmail(token: string): Observable<void> {
+    return this.http.post<void>(`${this.base}/auth/verify-email`, { token });
+  }
+
+  resendVerification(): Observable<void> {
+    return this.http.post<void>(`${this.base}/account/verify-email/resend`, null);
+  }
+
+  /** A ZIP with everything in the account. */
+  exportData(): Observable<Blob> {
+    return this.http.get(`${this.base}/account/export`, { responseType: 'blob' });
+  }
+
+  /** Deletes the account and everything in it. On the phone, also forgets this device's sign-in. */
+  deleteAccount(password: string): Observable<void> {
+    const request = this.http.post<void>(`${this.base}/account/delete`, { password });
+    if (!this.native) return request;
+    return defer(async () => {
+      await firstValueFrom(request);
+      await this.tokens.clear();
+    });
+  }
+
   private withTokens(request: Observable<TokenResponse>): Observable<UserDto> {
     return request.pipe(
       switchMap((response) => from(this.tokens.save(response)).pipe(map(() => response.user))),

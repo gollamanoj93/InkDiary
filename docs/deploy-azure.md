@@ -41,7 +41,14 @@ Work through the parts in order. Part B (code changes) must be done before Part 
 
 ---
 
-## Part B: Code changes before the first deploy
+## Part B: Code changes before the first deploy ✅ done
+
+All of these are in the repository. The `prod` profile (`backend/src/main/resources/application-prod.properties`) switches them on. The tests (`./mvnw verify`) include a run of the production profile against a real PostgreSQL 17.
+
+**Before the first deploy, replace the placeholder domain `inkfold.app` with yours in three files:**
+- `src/environments/environment.production.ts`
+- `src/environments/environment.mobile-release.ts`
+- `public/staticwebapp.config.json` (the `connect-src` entry)
 
 | #   | Change | Why |
 |-----|--------|-----|
@@ -54,13 +61,10 @@ Work through the parts in order. Part B (code changes) must be done before Part 
 | B7  | `backend/Dockerfile`: a Maven build on Java 25, then a JRE 25 runtime that runs as a non-root user | The image App Service runs |
 | B8  | `environment.production.ts` with the API URL, plus `staticwebapp.config.json` (SPA fallback and security headers) | Deep links work; the site points at the real API |
 | B9  | Production settings for the phone app (HTTPS API address) | Store builds |
-| B10 | Email verification, password reset, delete account and data export | Required by the stores and by privacy law |
-| B11 | `.github/workflows/api.yml`: test, build the image, deploy | Automatic deploys |
+| B10 | Email verification, password reset, delete account and data export (Account page; emails through Azure Communication Services) | Required by the stores and by privacy law |
+| B11 | `.github/workflows/api.yml` (test, build the image, deploy), `web.yml` (build, upload the website) and `dependabot.yml` | Automatic deploys and dependency updates |
 
-Test locally against PostgreSQL before going further:
-```bash
-docker run -d --name pg -e POSTGRES_PASSWORD=dev -p 5432:5432 postgres:17
-```
+During development, emails are written to the API's log instead of being sent (`INKDAY_MAIL_TYPE=log`), so you can copy the links from there.
 
 ---
 
@@ -178,22 +182,46 @@ az webapp config appsettings set -g $RG -n $API --settings \
   INKDAY_CORS_ORIGINS="https://app.yourdomain.com,https://localhost,capacitor://localhost" \
   INKDAY_SECURE_COOKIES=true \
   INKDAY_COOKIE_DOMAIN=yourdomain.com \
+  INKDAY_PUBLIC_API_URL="https://api.yourdomain.com" \
+  INKDAY_WEB_URL="https://app.yourdomain.com" \
+  INKDAY_MAIL_ENDPOINT="https://<communication-services-name>.<region>.communication.azure.com" \
+  INKDAY_MAIL_FROM="no-reply@yourdomain.com" \
   APPLICATIONINSIGHTS_CONNECTION_STRING="$AI"
 ```
 
 - The `INKDAY_*` names are internal setting names; users never see them.
-- The `STORAGE_TYPE`, `BLOB_*` and `COOKIE_DOMAIN` settings only take effect after Part B.
+- `INKDAY_PUBLIC_API_URL` is used in share links. `INKDAY_WEB_URL` is used in password-reset and confirmation emails.
+- The `prod` profile already uses `X-Forwarded-For` for the client address, Secure cookies, Blob storage and Azure email.
+- The mail settings come from step C7.
 
 ### C6. Website: Static Web Apps
 
 ```bash
-az staticwebapp create -g $RG -n inkfold-web -l eastasia --sku Free \
-  --source https://github.com/<your-user>/inkfold --branch main \
-  --app-location "/" --output-location "dist/inkday-diary/browser" --login-with-github
+az staticwebapp create -g $RG -n inkfold-web -l eastasia --sku Free
+az staticwebapp secrets list -g $RG -n inkfold-web --query properties.apiKey -o tsv
 ```
 
-- This adds a workflow to the repository that builds and deploys the site on every push.
+- Save the printed deployment token as the GitHub secret `AZURE_STATIC_WEB_APPS_API_TOKEN`. The repository's own `web.yml` workflow builds and uploads the site, so don't let Azure add a second workflow.
 - Static Web Apps only offers a few regions (`eastasia` is used here), but the site is served worldwide.
+- `public/staticwebapp.config.json` sends every page address to `index.html` and adds the security headers (CSP, HSTS and others).
+
+### C7. Email: Azure Communication Services
+
+Needed for password-reset and email-confirmation emails.
+
+1. In the portal, create an **Email Communication Service** (`inkfold-email`). Under **Provision domains**, add **your custom domain**.
+2. Add the TXT (domain verification), SPF and DKIM records it shows to your DNS (Part E). Wait until all three show **Verified**.
+3. Create a **Communication Service** (`inkfold-mail`, data location: your region's geography).
+4. Open **Email → Domains** and connect the verified domain.
+5. Let the API send without a key. Assign its managed identity a role on the Communication Service:
+   ```bash
+   ACS=$(az communication show -g $RG -n inkfold-mail --query id -o tsv)
+   az role assignment create --assignee $PID --role "Contributor" --scope $ACS
+   ```
+   For tighter access, use a custom role with only `Microsoft.Communication/CommunicationServices/Read`, `.../Write` and `Microsoft.Communication/EmailServices/write`.
+6. Put the Communication Service endpoint and `no-reply@yourdomain.com` in `INKDAY_MAIL_ENDPOINT` and `INKDAY_MAIL_FROM` (step C5).
+
+Cost: well under $1 a month for account emails (charged per email sent).
 
 ---
 
@@ -208,17 +236,24 @@ az staticwebapp create -g $RG -n inkfold-web -l eastasia --sku Free \
    az role assignment create --assignee $APPID --role "Website Contributor" \
      --scope $(az webapp show -g $RG -n $API --query id -o tsv)
    ```
-2. In GitHub, open **Settings → Secrets and variables → Actions** and add:
-   - `AZURE_CLIENT_ID` (the `$APPID` value)
-   - `AZURE_TENANT_ID` (`az account show --query tenantId -o tsv`)
-   - `AZURE_SUBSCRIPTION_ID`
-   - `ACR_NAME`, `API_APP_NAME`, `RESOURCE_GROUP`
-3. The `api.yml` workflow (B11) runs these steps:
-   - `mvn verify`
-   - `azure/login` (OIDC)
-   - `az acr build -r $ACR -t inkfold-api:${{ github.sha }} backend/`
-   - `az webapp config container set --container-image-name $ACR.azurecr.io/inkfold-api:${{ github.sha }}`
-4. Push to `main`, then check `https://<api-name>.azurewebsites.net/actuator/health`. It should return `{"status":"UP"}`.
+2. In GitHub, open **Settings → Secrets and variables → Actions**.
+   - **Secrets:**
+     - `AZURE_CLIENT_ID` (the `$APPID` value)
+     - `AZURE_TENANT_ID` (`az account show --query tenantId -o tsv`)
+     - `AZURE_SUBSCRIPTION_ID`
+     - `AZURE_STATIC_WEB_APPS_API_TOKEN` (from C6)
+   - **Variables:** `ACR_NAME`, `API_APP_NAME`, `RESOURCE_GROUP`.
+   - Create an environment named `production` under **Settings → Environments**. You can require your own approval before each deploy there.
+3. The `api.yml` workflow runs on every push and pull request that touches `backend/`:
+   - `./mvnw verify` (all tests, including PostgreSQL)
+   - On `main` only, after the tests pass:
+     - `azure/login` (OIDC)
+     - `az acr build` (the image, tagged with the commit)
+     - `az webapp config container set`
+     - A wait until `/actuator/health` answers `UP`
+   - The deploy job is skipped until the `API_APP_NAME` variable exists, so pushes before Azure is set up just run the tests.
+4. The `web.yml` workflow builds the website on every change and uploads it to Static Web Apps from `main`.
+5. Push to `main`, then check `https://<api-name>.azurewebsites.net/actuator/health`. It should return `{"status":"UP"}`.
 
 ---
 
@@ -253,10 +288,9 @@ az staticwebapp create -g $RG -n inkfold-web -l eastasia --sku Free \
 
 ## Part F: Phone app
 
-1. Build a release and copy it into the Android project:
+1. Build a release and copy it into the Android project. This uses `environment.mobile-release.ts` (your HTTPS API) and switches plain HTTP off:
    ```bash
-   INKDAY_RELEASE=true npm run build:mobile
-   npx cap sync android
+   npm run cap:android:release
    ```
 2. In Android Studio, use **Build → Generate Signed App Bundle**.
    - Create the **upload key** and keep it outside the project, with a backup.
@@ -284,7 +318,7 @@ az staticwebapp create -g $RG -n inkfold-web -l eastasia --sku Free \
   - Database CPU above 80%
   - Database storage above 80%
 - [ ] Availability test on `https://api.yourdomain.com/actuator/health`.
-- [ ] Weekly `pg_dump` to the `backups` container, kept for 90 days by a lifecycle rule.
+- [ ] Backups: the server's automatic backups give point-in-time restore for 7 days (raise to 35 with `--backup-retention 35`). For longer-term copies, add the server to an **Azure Backup vault** (PostgreSQL Flexible Server long-term retention).
 - [ ] One test restore: **PostgreSQL → Restore** to a new server, check it, then delete that server.
 
 ---

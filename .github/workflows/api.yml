@@ -1,0 +1,70 @@
+# Inkfold API: test on every push and pull request; on main, build the image in Azure Container
+# Registry and roll it out to App Service. Signs in to Azure with OIDC (no stored passwords).
+#
+# Repository secrets: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID
+# Repository variables: ACR_NAME, API_APP_NAME, RESOURCE_GROUP  (see docs/deploy-azure.md, Part D)
+name: API
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/api.yml']
+  pull_request:
+    paths: ['backend/**', '.github/workflows/api.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Run tests (includes PostgreSQL 17)
+        run: ./mvnw -B verify
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.API_APP_NAME != ''
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign in to Azure (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build the image in Azure Container Registry
+        run: az acr build --registry "${{ vars.ACR_NAME }}" --image "inkfold-api:${{ github.sha }}" --image "inkfold-api:latest" backend/
+      - name: Deploy to App Service
+        run: |
+          az webapp config container set \
+            --resource-group "${{ vars.RESOURCE_GROUP }}" --name "${{ vars.API_APP_NAME }}" \
+            --container-image-name "${{ vars.ACR_NAME }}.azurecr.io/inkfold-api:${{ github.sha }}" \
+            --container-registry-url "https://${{ vars.ACR_NAME }}.azurecr.io"
+      - name: Wait for the health check
+        run: |
+          host=$(az webapp show -g "${{ vars.RESOURCE_GROUP }}" -n "${{ vars.API_APP_NAME }}" --query defaultHostName -o tsv)
+          for i in $(seq 1 30); do
+            if curl -fsS "https://$host/actuator/health" | grep -q '"UP"'; then echo "API is up"; exit 0; fi
+            sleep 10
+          done
+          echo "The API did not report UP within 5 minutes"; exit 1

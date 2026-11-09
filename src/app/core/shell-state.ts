@@ -12,8 +12,8 @@ export class ShellState {
   readonly navOpen = signal(false);
   /** The current page address, kept in sync with navigation. */
   readonly url = signal('/');
-  /** The sign-in page is shown on its own, without the sidebar. */
-  readonly onSignInPage = computed(() => this.url().startsWith('/login'));
+  /** Sign-in and the emailed-link pages are shown on their own, without the sidebar. */
+  readonly onSignInPage = computed(() => /^\/(login|forgot-password|reset-password|verify-email)\b/.test(this.url()));
   /** The date a new contact gets linked to. Calendar and diary pages keep it in sync. */
   readonly contextDate = signal<DateKey>(todayKey());
   /**

@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import com.inkday.api.config.InkdayProperties;
 import com.inkday.api.document.DocumentDtos.CreateShareRequest;
 import com.inkday.api.document.DocumentDtos.DocumentResponse;
 import com.inkday.api.document.DocumentDtos.DocumentUpdateRequest;
@@ -44,8 +45,12 @@ class DocumentController {
 
 	private final DocumentService documents;
 
-	DocumentController(DocumentService documents) {
+	/** The API's public address for share links; empty means "take it from the request". */
+	private final String publicApiUrl;
+
+	DocumentController(DocumentService documents, InkdayProperties properties) {
 		this.documents = documents;
+		this.publicApiUrl = properties.links().apiUrl().strip().replaceAll("/+$", "");
 	}
 
 	/** All documents (dated ones first, newest first), or those linked to one date, or a search. */
@@ -113,7 +118,8 @@ class DocumentController {
 	@ResponseStatus(HttpStatus.CREATED)
 	ShareResponse createShare(@AuthenticationPrincipal AppUserPrincipal me, @PathVariable UUID id,
 			@Valid @RequestBody CreateShareRequest body) {
-		String baseUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
+		String baseUrl = this.publicApiUrl.isEmpty()
+				? ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString() : this.publicApiUrl;
 		return this.documents.createShare(me.id(), id, body.expiresIn(), baseUrl);
 	}
 

@@ -32,8 +32,11 @@ class AuthRateLimitFilter extends OncePerRequestFilter {
 
 	private static final Logger log = LoggerFactory.getLogger(AuthRateLimitFilter.class);
 
+	/** Sign-in, sign-up, the emailed-link endpoints and account deletion (which checks the password). */
 	private static final Set<String> LIMITED_PATHS = Set.of("/api/auth/login", "/api/auth/register",
-			"/api/auth/token/login", "/api/auth/token/register");
+			"/api/auth/token/login", "/api/auth/token/register", "/api/auth/password-reset",
+			"/api/auth/password-reset/confirm", "/api/auth/verify-email", "/api/account/verify-email/resend",
+			"/api/account/delete");
 
 	private static final int MAX_TRACKED_CLIENTS = 10_000;
 
@@ -45,14 +48,17 @@ class AuthRateLimitFilter extends OncePerRequestFilter {
 
 	private final Map<String, Deque<Instant>> attempts = new ConcurrentHashMap<>();
 
+	private final String clientIpHeader;
+
 	AuthRateLimitFilter(InkdayProperties.Security settings) {
-		this(settings.authAttempts(), settings.authWindow(), Clock.systemUTC());
+		this(settings.authAttempts(), settings.authWindow(), Clock.systemUTC(), settings.clientIpHeader());
 	}
 
-	AuthRateLimitFilter(int maxAttempts, Duration window, Clock clock) {
+	AuthRateLimitFilter(int maxAttempts, Duration window, Clock clock, String clientIpHeader) {
 		this.maxAttempts = maxAttempts;
 		this.window = window;
 		this.clock = clock;
+		this.clientIpHeader = clientIpHeader;
 	}
 
 	@Override
@@ -63,9 +69,7 @@ class AuthRateLimitFilter extends OncePerRequestFilter {
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
 			throws ServletException, IOException {
-		// Uses the TCP peer address. Behind a reverse proxy, enable server.forward-headers-strategy
-		// so this reflects the real client rather than the proxy.
-		String client = request.getRemoteAddr();
+		String client = ClientAddress.of(request, this.clientIpHeader);
 		if (!tryAcquire(client)) {
 			log.warn("Rate limit reached for {} from {}", request.getRequestURI(), client);
 			response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());

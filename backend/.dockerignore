@@ -1,0 +1,7 @@
+target/
+data/
+.idea/
+.run/
+*.iml
+*.log
+README.md

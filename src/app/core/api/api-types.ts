@@ -9,6 +9,8 @@ export interface UserDto {
   displayName: string;
   /** True while the example entries created at sign-up are still in place. */
   sampleData: boolean;
+  /** True once the person opened the confirmation (or a password reset) link sent to their email. */
+  emailVerified: boolean;
 }
 
 export interface ActivityDto extends Activity {

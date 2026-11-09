@@ -23,6 +23,8 @@ interface DocumentRepository extends JpaRepository<ScannedDocument, UUID> {
 
 	List<ScannedDocument> findByOwnerIdAndLinkedDateOrderByCreatedAtDesc(UUID ownerId, LocalDate linkedDate);
 
+	List<ScannedDocument> findByOwnerIdOrderByCreatedAtAsc(UUID ownerId);
+
 	/** {@code pattern} is a lower-case LIKE pattern with %, _ and \ already escaped. */
 	@Query("""
 			select d from ScannedDocument d where d.ownerId = :ownerId

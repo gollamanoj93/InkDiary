@@ -10,6 +10,24 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
   },
   {
+    path: 'forgot-password',
+    title: 'Forgot password · Inkfold',
+    loadComponent: () => import('./features/auth/forgot-password-page').then((m) => m.ForgotPasswordPage),
+  },
+  {
+    // ?token=… from the emailed link
+    path: 'reset-password',
+    title: 'New password · Inkfold',
+    loadComponent: () => import('./features/auth/reset-password-page').then((m) => m.ResetPasswordPage),
+  },
+  {
+    // ?token=… from the emailed link
+    path: 'verify-email',
+    title: 'Confirm email · Inkfold',
+    canActivate: [sessionGuard],
+    loadComponent: () => import('./features/auth/verify-email-page').then((m) => m.VerifyEmailPage),
+  },
+  {
     path: '',
     canActivateChild: [sessionGuard],
     children: [
@@ -46,6 +64,11 @@ export const routes: Routes = [
         path: 'documents/:id',
         title: 'Document · Inkfold',
         loadComponent: () => import('./features/documents/document-detail/document-detail').then((m) => m.DocumentDetail),
+      },
+      {
+        path: 'account',
+        title: 'Account · Inkfold',
+        loadComponent: () => import('./features/account/account-page').then((m) => m.AccountPage),
       },
       {
         path: 'contacts/:id',

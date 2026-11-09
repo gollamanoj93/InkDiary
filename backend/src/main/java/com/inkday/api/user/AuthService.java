@@ -28,26 +28,35 @@ public class AuthService {
 
 	private final SampleDataService sampleData;
 
-	AuthService(AppUserRepository users, PasswordEncoder passwordEncoder, SampleDataService sampleData) {
+	private final AccountService accounts;
+
+	AuthService(AppUserRepository users, PasswordEncoder passwordEncoder, SampleDataService sampleData,
+			AccountService accounts) {
 		this.users = users;
 		this.passwordEncoder = passwordEncoder;
 		this.sampleData = sampleData;
+		this.accounts = accounts;
 	}
 
 	static String normalizeEmail(String email) {
 		return email == null ? "" : email.strip().toLowerCase(Locale.ROOT);
 	}
 
+	/** Rules beyond the 12–72 character length checked on the request. */
+	static void checkPassword(String email, String password) {
+		if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+			throw new BadRequestException("That password is too long. Use at most 72 bytes.");
+		}
+		if (password.strip().equalsIgnoreCase(email)) {
+			throw new BadRequestException("Choose a password that is different from your email address.");
+		}
+	}
+
 	/** Creates the account with a hashed password and fills it with example entries around today. */
 	@Transactional
 	public AppUser register(RegisterRequest request) {
 		String email = normalizeEmail(request.email());
-		if (request.password().getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-			throw new BadRequestException("That password is too long. Use at most 72 bytes.");
-		}
-		if (request.password().strip().equalsIgnoreCase(email)) {
-			throw new BadRequestException("Choose a password that is different from your email address.");
-		}
+		checkPassword(email, request.password());
 		if (this.users.existsByEmail(email)) {
 			throw new ConflictException("An account with this email already exists. Sign in instead.");
 		}
@@ -64,6 +73,7 @@ public class AuthService {
 		if (withExamples) {
 			this.sampleData.seed(user.getId(), LocalDate.now());
 		}
+		this.accounts.sendVerification(user.getId());
 		return user;
 	}
 

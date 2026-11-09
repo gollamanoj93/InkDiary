@@ -9,7 +9,9 @@
     "test": "ng test",
     "build:mobile": "ng build --configuration mobile",
     "cap:android": "npm run build:mobile && npx cap sync android",
-    "cap:ios": "npm run build:mobile && npx cap sync ios"
+    "cap:ios": "npm run build:mobile && npx cap sync ios",
+    "build:mobile:release": "ng build --configuration mobile-release",
+    "cap:android:release": "npm run build:mobile:release && npx cap sync android"
   },
   "private": true,
   "dependencies": {

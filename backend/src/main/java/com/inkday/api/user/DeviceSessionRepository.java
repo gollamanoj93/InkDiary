@@ -17,6 +17,11 @@ interface DeviceSessionRepository extends JpaRepository<DeviceSession, UUID> {
 
 	Optional<DeviceSession> findByPreviousRefreshHash(String previousRefreshHash);
 
+	/** Signs every phone out (password reset). */
+	@Modifying
+	@Query("delete from DeviceSession s where s.userId = :userId")
+	int deleteByUser(@Param("userId") UUID userId);
+
 	@Modifying
 	@Query("delete from DeviceSession s where s.refreshExpiresAt <= :now")
 	int deleteExpired(@Param("now") Instant now);

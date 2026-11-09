@@ -34,6 +34,9 @@ public class AppUser {
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt;
 
+	/** When the person proved they own the email address (verification link or password reset). */
+	private Instant emailVerifiedAt;
+
 	protected AppUser() {
 	}
 
@@ -66,6 +69,24 @@ public class AppUser {
 
 	public void setSampleData(boolean sampleData) {
 		this.sampleData = sampleData;
+	}
+
+	public Instant getCreatedAt() {
+		return this.createdAt;
+	}
+
+	public boolean isEmailVerified() {
+		return this.emailVerifiedAt != null;
+	}
+
+	public void markEmailVerified() {
+		if (this.emailVerifiedAt == null) {
+			this.emailVerifiedAt = Instant.now();
+		}
+	}
+
+	public void changePasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
 	}
 
 }
